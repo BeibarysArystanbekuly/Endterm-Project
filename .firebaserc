@@ -1,5 +1,15 @@
 {
   "projects": {
     "default": "task-6-b7966"
-  }
+  },
+  "targets": {
+    "task-6-b7966": {
+      "hosting": {
+        "task-7": [
+          "task-7-816b5"
+        ]
+      }
+    }
+  },
+  "etags": {}
 }

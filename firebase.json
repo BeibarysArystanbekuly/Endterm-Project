@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "target": "task-7",
     "public": "dist",
     "ignore": [
       "firebase.json",
