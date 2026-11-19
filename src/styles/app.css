@@ -1,3 +1,12 @@
+.cached-data-notice {
+  margin:12px 0;
+  padding:12px 16px;
+  border:1px solid #c5d4bd;
+  border-radius:8px;
+  background:#edf2e9;
+  color:#345942
+}
+
 .update-notification {
   position:sticky;
   top:0;

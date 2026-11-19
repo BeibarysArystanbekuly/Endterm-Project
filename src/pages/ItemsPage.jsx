@@ -5,6 +5,7 @@ import Card from '../components/Card.jsx'
 import ItemFilters from '../components/ItemFilters.jsx'
 import useItemQuery from '../hooks/useItemQuery.js'
 import useItems from '../hooks/useItems.js'
+import CachedDataNotice from '../components/CachedDataNotice.jsx'
 
 export default function ItemsPage() {
   const { query, queryString, changeQuery } = useItemQuery()
@@ -62,6 +63,7 @@ export default function ItemsPage() {
             <label className="sort"><span className="sr-only">Sort items</span><select value={query.sort} onChange={(event) => changeQuery({ sort: event.target.value, page: 1 })}><option value="name">Name: A–Z</option><option value="name-desc">Name: Z–A</option></select></label>
           </div>
           <ItemFilters query={query} hasFilters={hasFilters} onChange={changeQuery} onClear={clearFilters} />
+          {status === 'success' && <CachedDataNotice info={result.cacheInfo} />}
           <div className="items" aria-busy={status === 'loading'}>
             {status === 'loading' ? <LoadingState>Loading your items…</LoadingState> : status === 'error' ? <div className="state"><span className="state-symbol">!</span><h3>We couldn’t load your items</h3><p role="alert">{error}</p><button onClick={reload}>Try again</button></div> : result.data.length === 0 ? <div className="state"><span className="state-symbol">◇</span><h3>{hasFilters ? 'No matching items' : 'A fresh start'}</h3><p>{hasFilters ? 'Try changing your search or filters.' : 'Create your first item to start your collection.'}</p>{hasFilters ? <button onClick={clearFilters}>Show all items</button> : <Link className="button" to={{ pathname: '/items/new', search }} aria-disabled={busy} onClick={openItem}>Create an item</Link>}</div> : (
               <ul className="card-grid">{result.data.map((item) => (

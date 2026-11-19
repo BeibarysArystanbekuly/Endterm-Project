@@ -59,7 +59,8 @@ The worker registers only in production (use `npm run build` then
 assets together, allowing public collection routes to work offline after the
 first successful installation. If the shell is unavailable and navigation fails,
 the cached offline page offers a recovery link. Authentication still requires
-network access; API, Firebase-reserved, and third-party requests are not cached.
+network access; authentication, private APIs, Firebase-reserved, and third-party
+requests bypass shared runtime caching.
 
 New workers wait instead of taking over immediately. The in-app notification's
 **Update now** button sends `SKIP_WAITING`. Activation deletes only older
@@ -103,12 +104,63 @@ checks the notification, update discovery, retry, and reload behavior.
 The custom service caches item lists in memory for **30 seconds**, keyed by
 search, category, status, priority, sort, page, and page size. Matching requests
 share one API call. Expired entries are fetched again on the next read;
-**Reload** and **Try again** bypass the cache. Dashboard and details are uncached.
+**Reload** and **Try again** bypass this memory cache. Dashboard is uncached.
 
 Successful **create, update, complete, and delete** operations invalidate all cached
 lists because they can affect filters, ordering, and pagination. Failed mutations
 preserve existing entries; failed reads are never cached. Outdated responses cannot
-overwrite newer results. The cache resets on page reload.
+overwrite newer results. The memory cache resets on page reload.
+
+## Runtime caching and offline data
+
+The service worker uses two strategies, with separate bounded caches:
+
+| Data | Strategy | Limit | Expiration |
+| --- | --- | --- | --- |
+| Public static images, icons, fonts | Cache-first | 60 entries | 30 days |
+| Explicitly public HTTP list/details JSON | Network-first, 5-second timeout | 50 entries | 7 days |
+| Local collection list/detail snapshots | Provider-first, saved-copy fallback | 50 entries, 2 MiB | 7 days |
+
+Built shell assets remain versioned and precached. Additional static files under
+`/assets/`, `/images/`, `/icons/`, and `/fonts/` can enter the static runtime cache
+when served with `Cache-Control: public` and a supported image/font extension.
+Query-bearing static URLs are excluded to avoid saving signed/private URLs.
+
+HTTP API caching is restricted to same-origin GET `/api/public/items` and
+`/api/public/items/<positive-id>`, with only the supported list query parameters.
+Requests must use `credentials: 'omit'` and contain no authorization, cookie,
+API-key, or auth-token headers. Only successful JSON responses explicitly marked
+`Cache-Control: public` are stored. Private/no-store/no-cache responses, unsafe
+Vary headers, redirects, errors, and HTML SPA fallbacks are rejected. Cached API
+responses include `X-Itemspace-Data-Source: cache` and their saved timestamp.
+Access errors and missing-record responses invalidate the corresponding copy;
+network failures, timeouts, and server errors can use an unexpired saved copy.
+
+**The current backend is a localStorage simulator, not an HTTP server.** It does
+not issue requests to those public endpoints; the worker's public-HTTP strategy
+is ready for an explicitly public backend, without inventing one or sending local
+collection records to it. The working app instead uses `offlineData.js` at the
+service boundary to persist successful list/detail reads across reloads. When
+offline, it returns the matching saved snapshot immediately; online failures can
+also fall back. Unvisited/expired requests show the existing retryable error UI.
+Both list and detail views label saved fallback data with its timestamp.
+Reload retries the provider and removes the label after a successful fresh read.
+
+Collection snapshots live only in the browser's existing localStorage, outside
+shared service-worker CacheStorage. They contain collection records, never
+authentication responses, credentials, headers, or tokens. Successful mutations
+clear all snapshots; a collection revision check prevents another tab's edits
+from reviving obsolete data. A 404 or permission error cannot return a stale
+record. Storage restrictions, corruption, and quota failures do not break online
+reads. Runtime caches survive shell-version updates, with expired entries pruned
+on access/activation and oldest entries removed after writes.
+
+To check offline data: visit a list query and an item while online, switch
+DevTools Network to Offline, and reload the same hash route. Check the saved-data
+notices in the list and editor. A previously unvisited query/item should show a
+retryable error. Reconnect and select Reload (or reopen the item) to fetch fresh
+data. `npm test` covers persistence, notices, expiration, bounds, mutations,
+privacy exclusions, and failure recovery.
 
 ## Collection behavior
 

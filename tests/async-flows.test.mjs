@@ -47,6 +47,7 @@ const modules = {
   react: { useState, useEffect },
   'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'fragment' },
   '../services/service.js': api,
+  './CachedDataNotice.jsx': { default: () => null },
 }
 const componentModule = new vm.SourceTextModule(code)
 await componentModule.link((specifier) => {

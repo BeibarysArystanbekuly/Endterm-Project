@@ -26,7 +26,8 @@ export function createQueryCache({ ttlMs = 30_000, maxEntries = 100 } = {}) {
       // receive the newer result too, rather than a pre-mutation snapshot.
       if (entries.get(key) !== entry) return get(queryKey, load)
       entry.value = value
-      entry.expiresAt = Date.now() + ttlMs
+      // Retry the provider on the next read after an offline fallback.
+      entry.expiresAt = value?.cacheInfo?.source === 'offline' ? 0 : Date.now() + ttlMs
       entry.promise = null
       trim()
       return value

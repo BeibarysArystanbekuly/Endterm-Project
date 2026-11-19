@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createItem, deleteItem, getItem, updateItem } from '../services/service.js'
+import CachedDataNotice from './CachedDataNotice.jsx'
 
 export default function ItemEditor({ id, navigation, onClose, onSaved, onBusy, onCompleted }) {
   const [item, setItem] = useState({
@@ -12,6 +13,7 @@ export default function ItemEditor({ id, navigation, onClose, onSaved, onBusy, o
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [operation, setOperation] = useState(null)
   const [savedStatus, setSavedStatus] = useState('')
+  const [cacheInfo, setCacheInfo] = useState(null)
 
   useEffect(() => {
     if (id === 'new') return
@@ -25,12 +27,14 @@ export default function ItemEditor({ id, navigation, onClose, onSaved, onBusy, o
             return
           }
           // Older records may not have the extended fields yet.
-          setItem({ ...result,
+          const { cacheInfo: cachedInfo, ...record } = result
+          setItem({ ...record,
             name: result.name ?? '', description: result.description ?? '',
             category: result.category ?? 'General', status: result.status ?? 'Planned',
             priority: result.priority ?? 'Normal', owner: result.owner ?? '', dueDate: result.dueDate ?? '',
           })
           setSavedStatus(result.status ?? 'Planned')
+          setCacheInfo(cachedInfo ?? null)
           setStatus('ready')
         }
       } catch (err) {
@@ -69,6 +73,7 @@ export default function ItemEditor({ id, navigation, onClose, onSaved, onBusy, o
         }
         if (!ignore) {
           operation.onBusy(false)
+          setCacheInfo(null)
           if (operation.action === 'complete') {
             // Apply only the returned status so unsaved edits stay in the form.
             setItem((previous) => previous.id === updatedItem.id ? { ...previous, status: updatedItem.status } : previous)
@@ -119,6 +124,7 @@ export default function ItemEditor({ id, navigation, onClose, onSaved, onBusy, o
         <div className="state"><p role="alert">{error}</p><button onClick={() => { setStatus('loading'); setError(''); setAttempt(attempt + 1) }}>Try again</button></div>
       ) : (
         <form onSubmit={(event) => { event.preventDefault(); mutate('save') }}>
+          <CachedDataNotice info={cacheInfo} />
           <fieldset disabled={saving}>
             <label htmlFor="item-name">Name</label>
             <input autoFocus id="item-name" value={item.name} onChange={(event) => setItem({ ...item, name: event.target.value })} required maxLength={160} placeholder="Give your item a name" />
