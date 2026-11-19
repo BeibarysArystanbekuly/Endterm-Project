@@ -2,6 +2,7 @@ import { lazy } from 'react'
 import { Route, Routes } from 'react-router'
 import RootLayout from './layouts/RootLayout.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
+import OfflinePage from './pages/OfflinePage.jsx'
 
 const HomePage = lazy(() => import('./pages/HomePage.jsx'))
 const AboutPage = lazy(() => import('./pages/AboutPage.jsx'))
@@ -19,6 +20,7 @@ export default function App() {
       <Route element={<RootLayout />}>
         <Route index element={<HomePage />} />
         <Route path="about" element={<AboutPage />} />
+        <Route path="offline" element={<OfflinePage />} />
         <Route path="items" element={<ItemsPage />}>
           <Route path="new" element={<ItemDetailsPage />} />
           <Route path=":id" element={<ItemDetailsPage />} />

@@ -1,4 +1,5 @@
 import { DATA_KEY } from '../api/settings.js'
+import { isOffline } from './connection.js'
 
 export const OFFLINE_DATA_KEY = 'itemspace-offline-collection-v1'
 export const OFFLINE_DATA_TTL = 7 * 24 * 60 * 60 * 1000
@@ -57,8 +58,8 @@ export async function readWithOfflineFallback(key, load) {
   let startedRevision
   try { startedRevision = revision() } catch { /* Storage unavailable. */ }
   try {
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-      throw new Error("You're offline and this data hasn't been saved yet. Reconnect and try again.")
+    if (isOffline()) {
+      throw Object.assign(new Error("You're offline and this data hasn't been saved yet. Reconnect and try again."), { code: 'OFFLINE_UNAVAILABLE' })
     }
     const value = await load()
     if (value && generation === started) {

@@ -6,10 +6,11 @@ import ItemFilters from '../components/ItemFilters.jsx'
 import useItemQuery from '../hooks/useItemQuery.js'
 import useItems from '../hooks/useItems.js'
 import CachedDataNotice from '../components/CachedDataNotice.jsx'
+import OfflinePage from './OfflinePage.jsx'
 
 export default function ItemsPage() {
   const { query, queryString, changeQuery } = useItemQuery()
-  const { result, status, error, reload } = useItems(queryString)
+  const { result, status, error, errorCode, reload } = useItems(queryString)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const selected = useMatch('/items/:id')?.params.id ?? null
@@ -64,7 +65,8 @@ export default function ItemsPage() {
           </div>
           <ItemFilters query={query} hasFilters={hasFilters} onChange={changeQuery} onClear={clearFilters} />
           {status === 'success' && <CachedDataNotice info={result.cacheInfo} />}
-          <div className="items" aria-busy={status === 'loading'}>
+          {status === 'error' && errorCode === 'OFFLINE_UNAVAILABLE' && <OfflinePage onRetry={reload} />}
+          <div className="items" aria-busy={status === 'loading'} hidden={status === 'error' && errorCode === 'OFFLINE_UNAVAILABLE'}>
             {status === 'loading' ? <LoadingState>Loading your items…</LoadingState> : status === 'error' ? <div className="state"><span className="state-symbol">!</span><h3>We couldn’t load your items</h3><p role="alert">{error}</p><button onClick={reload}>Try again</button></div> : result.data.length === 0 ? <div className="state"><span className="state-symbol">◇</span><h3>{hasFilters ? 'No matching items' : 'A fresh start'}</h3><p>{hasFilters ? 'Try changing your search or filters.' : 'Create your first item to start your collection.'}</p>{hasFilters ? <button onClick={clearFilters}>Show all items</button> : <Link className="button" to={{ pathname: '/items/new', search }} aria-disabled={busy} onClick={openItem}>Create an item</Link>}</div> : (
               <ul className="card-grid">{result.data.map((item) => (
                 <li key={item.id}>

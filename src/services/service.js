@@ -1,6 +1,7 @@
 import * as api from '../api/fakeApi.js'
 import { createQueryCache } from './queryCache.js'
 import { clearOfflineData, readWithOfflineFallback } from './offlineData.js'
+import { isOffline } from './connection.js'
 
 export const ITEMS_CACHE_TTL_MS = 30_000
 const itemsCache = createQueryCache({ ttlMs: ITEMS_CACHE_TTL_MS, maxEntries: 100 })
@@ -33,7 +34,7 @@ export function invalidateItemsCache() {
 // Pages and hooks use this boundary; the fake API remains the data provider.
 export function getItemsList(query = '', options = {}) {
   const key = getItemsQueryKey(query)
-  const offline = typeof navigator !== 'undefined' && navigator.onLine === false
+  const offline = isOffline()
   return itemsCache.get(key, () => readWithOfflineFallback(JSON.stringify(key), () => api.getItemsList(query)), { ...options, force: options.force || offline })
 }
 

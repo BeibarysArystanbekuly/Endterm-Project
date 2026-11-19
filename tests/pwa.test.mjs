@@ -124,6 +124,21 @@ test('missing shell uses the offline page on network errors and HTTP failures', 
   }
 })
 
+test('the dedicated offline route is available from cache without the application shell', async () => {
+  const sw = worker({ networkFails: true })
+  await sw.lifecycle('install')
+  sw.stores.get('itemspace-shell-test-v2').delete('/index.html')
+  for (const route of ['/offline', '/offline/', '/offline.html']) {
+    assert.match(await (await sw.fetchRequest(route, { mode: 'navigate' })).text(), /offline.html$/)
+  }
+  assert.equal(sw.calls.network.length, 0)
+})
+
+test('reachability checks always bypass the worker, even without no-store', () => {
+  const sw = worker()
+  assert.equal(sw.fetchRequest('/connection-check.json'), undefined)
+})
+
 test('API, authentication, external requests and mutations bypass the shell cache', () => {
   const sw = worker()
   assert.equal(sw.fetchRequest('/api/items'), undefined)

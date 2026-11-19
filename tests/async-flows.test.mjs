@@ -48,14 +48,16 @@ const modules = {
   'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'fragment' },
   '../services/service.js': api,
   './CachedDataNotice.jsx': { default: () => null },
+  '../pages/OfflinePage.jsx': { default: () => null },
 }
-const componentModule = new vm.SourceTextModule(code)
+const componentContext = vm.createContext({ window: new EventTarget() })
+const componentModule = new vm.SourceTextModule(code, { context: componentContext })
 await componentModule.link((specifier) => {
   const exports = modules[specifier]
   assert.ok(exports, `Unexpected import: ${specifier}`)
   return new vm.SyntheticModule(Object.keys(exports), function () {
     for (const [key, value] of Object.entries(exports)) this.setExport(key, value)
-  })
+  }, { context: componentContext })
 })
 await componentModule.evaluate()
 const { default: ItemEditor } = componentModule.namespace

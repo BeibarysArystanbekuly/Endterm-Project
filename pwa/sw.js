@@ -146,6 +146,8 @@ self.addEventListener('message', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event
   const url = new URL(request.url)
+  // Reachability checks must always hit the server, never a saved shell/file.
+  if (url.pathname === '/connection-check.json') return
   // Leave authentication, third-party traffic and mutations to the network.
   if (request.method !== 'GET' || url.origin !== self.location.origin ||
       request.headers?.has('Authorization') || request.headers?.has('Cookie') ||
@@ -165,6 +167,9 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME)
+      if (['/offline', '/offline/', '/offline.html'].includes(url.pathname)) {
+        return (await cache.match('/offline.html')) || fetch(request)
+      }
       // HashRouter resolves routes client-side. Serve the matching version's
       // HTML so an old worker never mixes new HTML with old JS/CSS.
       const shell = await cache.match('/index.html')

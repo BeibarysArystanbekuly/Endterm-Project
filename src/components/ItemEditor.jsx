@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createItem, deleteItem, getItem, updateItem } from '../services/service.js'
 import CachedDataNotice from './CachedDataNotice.jsx'
+import OfflinePage from '../pages/OfflinePage.jsx'
 
 export default function ItemEditor({ id, navigation, onClose, onSaved, onBusy, onCompleted }) {
   const [item, setItem] = useState({
@@ -14,6 +15,7 @@ export default function ItemEditor({ id, navigation, onClose, onSaved, onBusy, o
   const [operation, setOperation] = useState(null)
   const [savedStatus, setSavedStatus] = useState('')
   const [cacheInfo, setCacheInfo] = useState(null)
+  const [dirty, setDirty] = useState(false)
 
   useEffect(() => {
     if (id === 'new') return
@@ -35,18 +37,30 @@ export default function ItemEditor({ id, navigation, onClose, onSaved, onBusy, o
           })
           setSavedStatus(result.status ?? 'Planned')
           setCacheInfo(cachedInfo ?? null)
+          setDirty(false)
           setStatus('ready')
         }
       } catch (err) {
         if (!ignore) {
           setError(err.message)
-          setStatus(err.status === 404 || err.code === 'ITEM_NOT_FOUND' ? 'missing' : 'error')
+          setStatus(err.code === 'OFFLINE_UNAVAILABLE' ? 'offline' : err.status === 404 || err.code === 'ITEM_NOT_FOUND' ? 'missing' : 'error')
         }
       }
     }
     load()
     return () => { ignore = true }
   }, [id, attempt])
+
+  useEffect(() => {
+    const reconnect = () => {
+      if (status === 'offline' || status === 'error' || (cacheInfo && !dirty && !operation)) {
+        setStatus('loading')
+        setAttempt((value) => value + 1)
+      }
+    }
+    window.addEventListener('itemspace:reconnected', reconnect)
+    return () => window.removeEventListener('itemspace:reconnected', reconnect)
+  }, [status, cacheInfo, dirty, operation])
 
   useEffect(() => {
     if (!operation) return
@@ -118,12 +132,12 @@ export default function ItemEditor({ id, navigation, onClose, onSaved, onBusy, o
         <div><p className="eyebrow">{item.id ? `Item #${item.id}` : id === 'new' ? 'A fresh entry' : `Item #${id}`}</p><h2 id="editor-title">{id === 'new' && !item.id ? 'Create an item' : 'Item details'}</h2></div>
         <button className="icon-button" onClick={onClose} disabled={saving} aria-label="Close item details">×</button>
       </div>
-      {status === 'loading' ? <p className="state" role="status">Loading item…</p> : status === 'missing' ? (
+      {status === 'offline' ? <OfflinePage onRetry={() => { setStatus('loading'); setAttempt((value) => value + 1) }} /> : status === 'loading' ? <p className="state" role="status">Loading item…</p> : status === 'missing' ? (
         <div className="state"><span className="state-symbol" aria-hidden="true">?</span><h3>Item not found</h3><p role="status">This item does not exist or has been deleted.</p></div>
       ) : status === 'error' ? (
         <div className="state"><p role="alert">{error}</p><button onClick={() => { setStatus('loading'); setError(''); setAttempt(attempt + 1) }}>Try again</button></div>
       ) : (
-        <form onSubmit={(event) => { event.preventDefault(); mutate('save') }}>
+        <form onChangeCapture={() => setDirty(true)} onSubmit={(event) => { event.preventDefault(); mutate('save') }}>
           <CachedDataNotice info={cacheInfo} />
           <fieldset disabled={saving}>
             <label htmlFor="item-name">Name</label>

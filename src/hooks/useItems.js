@@ -18,7 +18,7 @@ export default function useItems(queryString = '') {
         const result = await (force ? getItemsList(queryString, { force: true }) : getItemsList(queryString))
         if (!ignore) setRequest({ queryString, result, status: 'success', error: '' })
       } catch (error) {
-        if (!ignore) setRequest({ queryString, result: { data: [], total: 0, totalPages: 0 }, status: 'error', error: error.message })
+        if (!ignore) setRequest({ queryString, result: { data: [], total: 0, totalPages: 0 }, status: 'error', error: error.message, errorCode: error.code })
       }
     }
     load()
@@ -30,6 +30,16 @@ export default function useItems(queryString = '') {
     setRequest((previous) => ({ ...previous, status: 'loading', error: '' }))
     setRefresh((previous) => previous + 1)
   }
+
+  useEffect(() => {
+    const reconnect = () => {
+      forceNextRequest.current = true
+      setRequest((previous) => ({ ...previous, status: 'loading', error: '' }))
+      setRefresh((previous) => previous + 1)
+    }
+    window.addEventListener('itemspace:reconnected', reconnect)
+    return () => window.removeEventListener('itemspace:reconnected', reconnect)
+  }, [])
 
   return { ...request, status: request.queryString === queryString ? request.status : 'loading', reload }
 }

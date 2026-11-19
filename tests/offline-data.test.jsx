@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { getItem, getItemsList, invalidateItemsCache, updateItem } from '../src/services/service.js'
 import { clearOfflineData, OFFLINE_DATA_KEY, OFFLINE_DATA_LIMIT, OFFLINE_DATA_TTL } from '../src/services/offlineData.js'
@@ -22,7 +22,7 @@ beforeEach(() => {
   api.getItem.mockResolvedValue(item)
   api.getItemsList.mockResolvedValue(list)
 })
-afterEach(() => { cleanup(); vi.restoreAllMocks() })
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
 
 it('persists list and detail snapshots and uses them after a module reload offline', async () => {
   await getItemsList()
@@ -98,4 +98,50 @@ it('bounds persistent snapshots and tolerates corrupted or unavailable storage',
   vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('Quota') })
   expect(await getItem(1)).toEqual(item)
   clearOfflineData()
+})
+
+function renderDetails() {
+  return render(<MemoryRouter initialEntries={['/items/1']}><Routes>
+    <Route path="items" element={<ItemsPage />}><Route path=":id" element={<ItemDetailsPage />} /></Route>
+  </Routes></MemoryRouter>)
+}
+
+it('shows offline recovery for an uncached detail while keeping the saved list available', async () => {
+  await getItemsList()
+  online.mockReturnValue(false)
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('Offline')))
+  renderDetails()
+  await screen.findByRole('heading', { name: 'You’re offline.' })
+  expect(screen.getByText(/Showing cached data/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Retry Connection' }))
+  await screen.findByText(/Still unable to reach Itemspace/)
+  expect(screen.getByRole('link', { name: /^Saved item A saved detail/ })).toBeTruthy()
+})
+
+it('refreshes saved list and unchanged details automatically after reconnection', async () => {
+  await getItemsList()
+  await getItem(1)
+  online.mockReturnValue(false)
+  renderDetails()
+  await screen.findByDisplayValue(item.name)
+  online.mockReturnValue(true)
+  api.getItem.mockResolvedValue({ ...item, name: 'Latest detail' })
+  act(() => window.dispatchEvent(new Event('itemspace:reconnected')))
+  await screen.findByDisplayValue('Latest detail')
+  await waitFor(() => expect(screen.queryAllByText(/Showing cached data/)).toHaveLength(0))
+  expect(api.getItemsList).toHaveBeenCalledTimes(2)
+})
+
+it('reconnection refreshes the list without overwriting unsaved detail edits', async () => {
+  await getItemsList()
+  await getItem(1)
+  online.mockReturnValue(false)
+  renderDetails()
+  const input = await screen.findByDisplayValue(item.name)
+  fireEvent.change(input, { target: { value: 'Unfinished edit' } })
+  online.mockReturnValue(true)
+  act(() => window.dispatchEvent(new Event('itemspace:reconnected')))
+  await waitFor(() => expect(api.getItemsList).toHaveBeenCalledTimes(2))
+  expect(input.value).toBe('Unfinished edit')
+  expect(api.getItem).toHaveBeenCalledTimes(1)
 })

@@ -6,17 +6,77 @@
     <meta name="theme-color" content="#345942" />
     <title>Offline — Itemspace</title>
     <style>
-      body { margin: 0; padding: 24px; min-height: 90vh; display: grid; place-items: center; font: 16px/1.6 'Segoe UI', sans-serif; color: #26332e; background: #f7f8f5; }
-      main { max-width: 440px; }
-      a { display: inline-block; padding: 12px 20px; border-radius: 8px; background: #345942; color: white; text-decoration: none; }
-      a:focus-visible { outline: 3px solid #85a98a; outline-offset: 3px; }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; padding: 24px; display: grid; place-items: center; font: 16px/1.7 'Segoe UI', sans-serif; color: #26332e; background: #f7f8f5; }
+      main { width: 100%; max-width: 680px; padding: clamp(24px, 6vw, 56px); border: 1px solid #dce2dc; border-radius: 16px; background: #fff; }
+      h1 { font-size: clamp(30px, 5vw, 42px); line-height: 1.2; letter-spacing: -1px; }
+      .brand { color: #345942; font-weight: 700; }
+      .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 24px; }
+      button { font: inherit; font-weight: 600; padding: 12px 20px; border: 1px solid #345942; border-radius: 8px; background: #345942; color: #fff; cursor: pointer; }
+      button:disabled { opacity: .6; cursor: wait; }
+      a { color: #345942; text-underline-offset: 3px; }
+      button:focus-visible, a:focus-visible { outline: 3px solid #85a98a; outline-offset: 3px; }
+      #connection { color: #664a21; padding: 8px 12px; border-radius: 6px; background: #fff3dd; }
+      #feedback { min-height: 28px; color: #596d50; }
     </style>
   </head>
   <body>
     <main>
-      <h1>You're offline</h1>
-      <p>Itemspace couldn't load its saved app shell. Reconnect to the internet and try again.</p>
-      <a href="/">Try opening Itemspace</a>
+      <p class="brand">Itemspace / Your collection</p>
+      <p id="connection" role="status" aria-live="polite">Checking connection…</p>
+      <h1>You’re offline.</h1>
+      <p>We couldn’t open the page you requested. It may not be saved on this device yet.</p>
+      <p>Your saved pages and previously fetched collection data are still available. Reconnect to load anything that hasn’t been saved.</p>
+      <div class="actions">
+        <button id="retry" type="button">Retry Connection</button>
+        <a href="/#/items">Open saved collection</a>
+      </div>
+      <p id="feedback" role="status" aria-live="polite"></p>
+      <noscript><p>JavaScript is needed to retry automatically. Reconnect, then reload this page or open the saved collection link.</p></noscript>
     </main>
+    <script>
+      const button = document.getElementById('retry')
+      const indicator = document.getElementById('connection')
+      const feedback = document.getElementById('feedback')
+      const dedicated = /^\/offline(?:\/|\.html)?$/.test(location.pathname)
+      let pending = false
+      let wasOffline = false
+
+      function resume() {
+        if (!dedicated) { location.reload(); return }
+        const requested = new URLSearchParams(location.search).get('returnTo')
+        let target
+        try { target = new URL(requested || '/#/', location.origin) }
+        catch { target = new URL('/#/', location.origin) }
+        location.replace(target.origin === location.origin && !/^\/offline(?:\/|\.html)?$/.test(target.pathname) ? target.href : '/#/')
+      }
+
+      async function retry(manual = false) {
+        if (pending) return
+        pending = true
+        button.disabled = true
+        feedback.textContent = 'Checking the connection to Itemspace…'
+        const controller = new AbortController()
+        const timeout = setTimeout(() => controller.abort(), 5000)
+        let online = false
+        try {
+          const response = await fetch('/connection-check.json?t=' + Date.now(), { cache: 'no-store', credentials: 'omit', signal: controller.signal })
+          const body = response.ok && await response.json()
+          online = body && body.app === 'itemspace' && body.status === 'ok'
+        } catch { /* Keep the recovery page usable without a network. */ }
+        finally { clearTimeout(timeout); pending = false; button.disabled = false }
+        indicator.textContent = online ? 'Online — connection restored' : 'Offline — Itemspace is unreachable'
+        feedback.textContent = online ? 'Connection restored. You can return to your workspace.' : 'Still unable to connect. Keep using saved pages, or try again shortly.'
+        if (online && (manual || (wasOffline && !dedicated))) resume()
+        wasOffline = !online
+      }
+
+      button.addEventListener('click', () => retry(true))
+      window.addEventListener('online', () => retry())
+      window.addEventListener('offline', () => { wasOffline = true; indicator.textContent = 'Offline — saved pages are available' })
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') retry() })
+      setInterval(() => { if (document.visibilityState === 'visible') retry() }, 30000)
+      retry()
+    </script>
   </body>
 </html>

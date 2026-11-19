@@ -21,7 +21,8 @@ const hash = createHash('sha256').update(template)
 const urls = []
 for (const file of files) {
   const url = '/' + path.relative(root, file).split(path.sep).map(encodeURIComponent).join('/')
-  urls.push(url)
+  // This endpoint proves server reachability and must never be precached.
+  if (url !== '/connection-check.json') urls.push(url)
   hash.update(url).update(await readFile(file))
 }
 const version = hash.digest('hex').slice(0, 20)

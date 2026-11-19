@@ -111,7 +111,46 @@ lists because they can affect filters, ordering, and pagination. Failed mutation
 preserve existing entries; failed reads are never cached. Outdated responses cannot
 overwrite newer results. The memory cache resets on page reload.
 
-## Runtime caching and offline data
+## Offline navigation and connection recovery
+
+`/offline` (also `/offline/` and `/offline.html`) serves the dedicated standalone
+recovery page. Firebase rewrites it before the SPA fallback; the service worker
+serves its precached HTML directly even without the cached React shell. It has
+inline CSS and JavaScript, a **Retry Connection** button, saved-collection link,
+and a connection indicator, so it needs no external scripts, fonts, or images.
+The in-app equivalent is available at `/#/offline` because the app uses HashRouter.
+
+The application indicator verifies reachability with a five-second, credential-free
+request to `/connection-check.json`, validating the response body. Both the worker
+and HTTP cache are bypassed; this endpoint is deliberately excluded from precaching.
+`navigator.onLine` is only a hint, and a successful real check overrides it. Checks
+run on initial subscription, focus/visibility, reconnection, every 30 seconds while
+visible, and on Retry. A captive portal, unexpected JSON, server failure, or timeout
+does not count as a working connection. The local simulator can still read its
+browser-local database when a network probe fails.
+
+Navigation serves the complete cached shell first. If the shell is missing and
+network navigation fails, the worker returns the standalone offline page at the
+original URL. Route-rendering and lazy-module failures show the in-app recovery
+page instead of a blank screen. List/detail requests without an offline snapshot
+also show the offline page in their panel. Cached routes and data remain accessible;
+offline status alone never redirects the whole app away from saved content.
+
+After a verified reconnection, lists automatically refresh. Failed detail loads and
+saved detail snapshots refresh too, except when there are unsaved edits or a pending
+save. Retry rechecks the server before reloading a failed page or retrying data.
+The standalone fallback resumes its original URL when reachability returns; direct
+visits to `/offline` return to the app through Retry. Return URLs are restricted to
+the same origin. Stored collection data and authentication sessions are preserved.
+
+Test offline behavior after one successful online installation: open `/offline`,
+enable DevTools Network Offline, then reload it. Repeat with a visited `/#/items`
+query and detail; cached data should remain usable. An uncached query/detail should
+show recovery UI. Reconnect and confirm the indicator changes only after the real
+probe succeeds and failed reads recover. Browser cache eviction can remove saved
+content; the first-ever visit still requires internet access to install the worker.
+
+## Runtime cache policies
 
 The service worker uses two strategies, with separate bounded caches:
 
