@@ -18,6 +18,35 @@ npm run lint
 npm test
 ```
 
+## PWA installation
+
+`public/manifest.json` defines Itemspace's name, root start URL and scope,
+standalone display, theme/background colors, and 192x192 and 512x512 PNG icons.
+The 512x512 icon also supports maskable display; its artwork stays inside the
+central safe area. `index.html` links the manifest, favicon, and an Apple
+home-screen icon. Vite copies these public assets into `dist` when building.
+
+Build and deploy to the existing Firebase Hosting target over HTTPS:
+
+```sh
+npm run build
+firebase deploy --only hosting:task-7
+```
+
+In a supported browser, open the deployed app and use the address-bar install
+control or browser menu's **Install app** option. On iOS, use Safari's Share menu
+and **Add to Home Screen**, enabling **Open as Web App** if offered.
+Installation launches Itemspace in a standalone window. Browser installation
+promotion depends on browser support and engagement rules.
+
+For local verification, use `npm run dev` or `npm run preview` on localhost
+(ordinary HTTP on a LAN IP does not qualify as a secure origin). In Chromium
+DevTools, check **Application > Manifest** for the name, icon previews, start URL,
+and installation errors. After deploying, check that `/manifest.json` and all
+linked icons return their actual files rather than the SPA HTML fallback.
+
+This step adds installation metadata. Offline caching is not implemented.
+
 ## Architecture
 
 - `src/App.jsx`: route definitions and lazy page imports.
