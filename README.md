@@ -86,6 +86,42 @@ route to verify precached lazy chunks. No browser-storage clearing is required.
 fallback responses, request exclusions, and explicit activation. `npm test` also
 checks the notification, update discovery, retry, and reload behavior.
 
+## Mobile layouts and verification
+
+The application supports widths from 320px. At 900px and below, the header uses
+an accessible Menu button with `aria-expanded` and a controlled navigation region.
+Navigation closes after selecting a link, tapping outside, or pressing Escape;
+Escape returns focus to the button. Short landscape screens use two menu columns
+in normal document flow, so links remain reachable without a fixed overlay.
+
+Cards, filters, authentication forms, collection pagination, dashboard metrics and
+breakdowns, profile values, offline messages, and item details reflow at narrow
+widths. The app uses cards and definition lists rather than data tables. Long names,
+identifiers, and errors wrap; grids can shrink without forcing horizontal scroll.
+Buttons and form controls have at least 44px targets, and mobile inputs use 16px
+text. Opening details focuses their heading instead of opening the software keyboard.
+Rotation preserves the mounted forms and their unsaved values.
+
+Run the browser checks against a production build:
+
+```sh
+npm run build
+npm run test:mobile
+```
+
+Playwright uses the installed Microsoft Edge browser by default. Set
+`PLAYWRIGHT_CHANNEL=chrome` to use an installed Chrome browser instead. The suite
+starts a local production preview and uses isolated browser contexts with touch
+emulation at 320x568, 390x844, 568x320, and 844x390, plus a 1280x800 desktop check.
+It checks routes for horizontal overflow, control size and overlap, menu behavior,
+search/filter/pagination, create/edit/complete/delete, dashboard links, account
+validation, mocked sign-in/profile/logout, and unsaved edits during rotation.
+It also disables the browser network to check saved data, the offline page,
+Retry Connection, and recovery at each viewport.
+Authentication network responses in the sign-in test are fabricated locally; no
+real test account is created. Screenshots and failure traces go to ignored
+`test-results/`. Browser emulation does not replace physical iOS/Android testing.
+
 ## Architecture
 
 - `src/App.jsx`: route definitions and lazy page imports.

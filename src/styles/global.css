@@ -5,7 +5,7 @@
   font-synthesis:none;
   text-rendering:optimizeLegibility;
   -webkit-font-smoothing:antialiased;
-  font-size:14px;
+  font-size:16px;
   line-height:1.5
 }
 
@@ -19,7 +19,10 @@ body {
 }
 
 button,input,select,textarea {
-  font:inherit
+  font:inherit;
+  min-height:44px;
+  min-width:0;
+  max-width:100%
 }
 
 button,select {
@@ -27,6 +30,7 @@ button,select {
 }
 
 button {
+  min-width:44px;
   border:1px solid #dce2dc;
   background:white;
   color:#34443b;
@@ -71,6 +75,14 @@ h1,h2,h3,p {
 a {
   color:inherit;
   text-decoration:none
+}
+
+img,svg,video,canvas {
+  max-width:100%
+}
+
+h1,h2,h3,p,dd,strong {
+  overflow-wrap:anywhere
 }
 
 .sr-only {

@@ -12,6 +12,7 @@ export default function ItemDetailsPage() {
   const navigate = useNavigate()
   // Browser history can leave this route even while its controls are disabled.
   useEffect(() => () => setBusy(false), [id, setBusy])
+  useEffect(() => { document.getElementById('editor-title')?.focus() }, [id])
 
   function goBack(event) {
     if (busy) {

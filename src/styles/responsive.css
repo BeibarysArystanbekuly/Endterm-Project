@@ -1,0 +1,363 @@
+.menu-toggle {
+  display:none
+}
+
+.app-shell .button {
+  min-height:44px
+}
+
+.app-shell .navigation a,
+.app-shell .details-navigation a {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px
+}
+
+.app-shell .workspace > *,
+.app-shell .home-copy,
+.app-shell .login-content,
+.app-shell .login-introduction,
+.app-shell .dashboard-results,
+.app-shell .section-heading > div,
+.app-shell .notice > span {
+  min-width:0
+}
+
+.app-shell .brand-mark {
+  flex-shrink:0
+}
+
+.app-shell .logout-control {
+  max-width:100%
+}
+
+.app-shell .logout-error {
+  overflow-wrap:anywhere
+}
+
+.app-shell .item-card-link:focus-visible {
+  outline-offset:-4px
+}
+
+.app-shell #editor-title:focus {
+  outline:2px solid #85a98a;
+  outline-offset:4px;
+  border-radius:2px
+}
+
+@media (max-width:900px) {
+  .app-shell .topbar {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    min-height:76px;
+    gap:12px;
+    padding:14px max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left))
+  }
+
+  .app-shell .brand {
+    font-size:22px;
+    gap:8px;
+    min-height:44px
+  }
+
+  .app-shell .badge {
+    display:none
+  }
+
+  .app-shell .menu-toggle {
+    display:inline-flex;
+    justify-content:center;
+    align-items:center;
+    gap:8px;
+    min-height:44px;
+    padding:8px 12px;
+    font-size:14px
+  }
+
+  .app-shell .menu-toggle > span {
+    font-size:22px;
+    line-height:1
+  }
+
+  .app-shell .navigation {
+    display:none;
+    grid-column:1/-1;
+    width:100%;
+    gap:8px;
+    padding-top:12px;
+    border-top:1px solid #dfe5dc
+  }
+
+  .app-shell .navigation[data-expanded="true"] {
+    display:flex;
+    flex-direction:column;
+    align-items:stretch
+  }
+
+  .app-shell .navigation a,
+  .app-shell .navigation .nav-logout,
+  .app-shell .nav-auth-status {
+    display:flex;
+    align-items:center;
+    min-height:44px;
+    padding:10px 14px;
+    font-size:16px
+  }
+
+  .app-shell .navigation .logout-control,
+  .app-shell .navigation .nav-logout {
+    width:100%
+  }
+
+  .app-shell .navigation .logout-error {
+    padding:0 14px;
+    max-width:100%;
+    overflow-wrap:anywhere
+  }
+
+  .app-shell .update-notification {
+    position:static
+  }
+
+  .app-shell .breakdown-list a,
+  .app-shell .details-navigation a {
+    min-height:44px;
+    padding-top:10px;
+    padding-bottom:10px
+  }
+
+  .app-shell .editor input,
+  .app-shell .editor textarea,
+  .app-shell .editor select,
+  .app-shell .login-form input,
+  .app-shell .search input,
+  .app-shell .sort select,
+  .app-shell .filter-fields select,
+  .app-shell .pagination select {
+    font-size:16px
+  }
+
+  .app-shell .auth-switch,
+  .app-shell .inline-link,
+  .app-shell .connection-actions a {
+    display:inline-flex;
+    align-items:center;
+    min-height:44px
+  }
+
+  .app-shell .filter-fields label,
+  .app-shell .editor label,
+  .app-shell .login-form label,
+  .app-shell .statistic-card dt,
+  .app-shell .statistic-hint,
+  .app-shell .breakdown-label,
+  .app-shell .breakdown-percent,
+  .app-shell .details-navigation a,
+  .app-shell .item-card-copy > span {
+    font-size:14px
+  }
+}
+
+@media (max-width:600px) {
+  .app-shell main {
+    padding:24px max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left));
+    width:100%
+  }
+
+  .app-shell h1 {
+    font-size:clamp(28px,7vw,36px);
+    letter-spacing:-.7px
+  }
+
+  .app-shell .page-heading {
+    gap:16px;
+    margin-bottom:24px
+  }
+
+  .app-shell .intro,
+  .app-shell .content-panel p,
+  .app-shell .home-copy p,
+  .app-shell .login-content p,
+  .app-shell .login-introduction > p,
+  .app-shell .about-features p,
+  .app-shell .item-card-copy > span {
+    font-size:16px;
+    line-height:1.6
+  }
+
+  .app-shell .eyebrow,
+  .app-shell .filter-fields label,
+  .app-shell .editor label,
+  .app-shell .login-form label,
+  .app-shell .statistic-card dt,
+  .app-shell .statistic-hint,
+  .app-shell .dashboard-muted,
+  .app-shell .dashboard-scope,
+  .app-shell .breakdown-label,
+  .app-shell .breakdown-percent,
+  .app-shell .profile-details dt,
+  .app-shell .home-image figcaption,
+  .app-shell .completion-action p,
+  .app-shell .error,
+  .app-shell .delete-area p {
+    font-size:14px
+  }
+
+  .app-shell .eyebrow {
+    letter-spacing:1px
+  }
+
+  .app-shell .section-heading {
+    flex-wrap:wrap;
+    padding:20px 16px 16px;
+    gap:12px
+  }
+
+  .app-shell .editor .section-heading {
+    flex-wrap:nowrap
+  }
+
+  .app-shell .section-heading h2 {
+    font-size:20px
+  }
+
+  .app-shell .quiet,
+  .app-shell .form-actions button,
+  .app-shell .details-navigation a,
+  .app-shell .text-danger,
+  .app-shell .pagination,
+  .app-shell .dashboard-items span {
+    font-size:14px
+  }
+
+  .app-shell .icon-button {
+    min-width:44px;
+    flex-shrink:0
+  }
+
+  .app-shell .form-actions > *,
+  .app-shell .page-heading > .button,
+  .app-shell .connection-actions,
+  .app-shell .connection-actions button,
+  .app-shell .update-notification > button {
+    width:100%
+  }
+
+  .app-shell .form-actions {
+    gap:12px
+  }
+
+  .app-shell .detail-fields {
+    grid-template-columns:minmax(0,1fr)
+  }
+
+  .app-shell .pagination {
+    flex-direction:column;
+    align-items:stretch;
+    padding:16px;
+    gap:16px
+  }
+
+  .app-shell .pagination label,
+  .app-shell .page-controls {
+    justify-content:space-between;
+    flex-wrap:wrap
+  }
+
+  .app-shell .page-controls > span {
+    flex:1;
+    margin-right:0
+  }
+
+  .app-shell .card-grid,
+  .app-shell .filter-toolbar,
+  .app-shell .toolbar,
+  .app-shell .editor form,
+  .app-shell .dashboard-search,
+  .app-shell .breakdown-list,
+  .app-shell .dashboard-preview .dashboard-items {
+    padding-left:16px;
+    padding-right:16px
+  }
+
+  .app-shell .item-card-link {
+    grid-template-columns:36px minmax(0,1fr);
+    padding:16px;
+    gap:12px
+  }
+
+  .app-shell .item-avatar {
+    width:36px;
+    height:36px
+  }
+
+  .app-shell .item-card-copy strong {
+    font-size:18px
+  }
+
+  .app-shell .item-card-details,
+  .app-shell .item-card-details .item-status {
+    font-size:13px;
+    max-width:100%;
+    white-space:normal
+  }
+
+  .app-shell .item-card-details > * {
+    min-width:0;
+    overflow-wrap:anywhere
+  }
+
+  .app-shell .home-hero,
+  .app-shell .login-content,
+  .app-shell .login-introduction,
+  .app-shell .content-panel,
+  .app-shell .offline-page {
+    padding:24px 20px
+  }
+
+  .app-shell .offline-page {
+    margin:16px 0
+  }
+
+  .app-shell .editor .offline-page {
+    margin:16px
+  }
+
+  .app-shell .offline-page > .form-actions > .button {
+    font-size:14px
+  }
+
+  .app-shell .connection-indicator,
+  .app-shell .update-notification {
+    padding:12px 16px
+  }
+
+  .app-shell .connection-indicator {
+    font-size:14px
+  }
+
+  .app-shell .notice {
+    gap:8px;
+    padding:12px
+  }
+
+  .app-shell .page-footer {
+    flex-wrap:wrap;
+    font-size:13px
+  }
+}
+
+@media (max-height:500px) and (orientation:landscape) and (max-width:900px) {
+  .app-shell .navigation[data-expanded="true"] {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr))
+  }
+
+  .app-shell main {
+    padding-top:24px
+  }
+
+  .app-shell .editor {
+    position:static
+  }
+}

@@ -129,7 +129,7 @@ export default function ItemEditor({ id, navigation, onClose, onSaved, onBusy, o
     <section className="editor panel" aria-labelledby="editor-title" aria-busy={status === 'loading' || saving}>
       {navigation}
       <div className="section-heading">
-        <div><p className="eyebrow">{item.id ? `Item #${item.id}` : id === 'new' ? 'A fresh entry' : `Item #${id}`}</p><h2 id="editor-title">{id === 'new' && !item.id ? 'Create an item' : 'Item details'}</h2></div>
+        <div><p className="eyebrow">{item.id ? `Item #${item.id}` : id === 'new' ? 'A fresh entry' : `Item #${id}`}</p><h2 id="editor-title" tabIndex={-1}>{id === 'new' && !item.id ? 'Create an item' : 'Item details'}</h2></div>
         <button className="icon-button" onClick={onClose} disabled={saving} aria-label="Close item details">×</button>
       </div>
       {status === 'offline' ? <OfflinePage onRetry={() => { setStatus('loading'); setAttempt((value) => value + 1) }} /> : status === 'loading' ? <p className="state" role="status">Loading item…</p> : status === 'missing' ? (
@@ -141,7 +141,7 @@ export default function ItemEditor({ id, navigation, onClose, onSaved, onBusy, o
           <CachedDataNotice info={cacheInfo} />
           <fieldset disabled={saving}>
             <label htmlFor="item-name">Name</label>
-            <input autoFocus id="item-name" value={item.name} onChange={(event) => setItem({ ...item, name: event.target.value })} required maxLength={160} placeholder="Give your item a name" />
+            <input id="item-name" value={item.name} onChange={(event) => setItem({ ...item, name: event.target.value })} required maxLength={160} placeholder="Give your item a name" />
             <label htmlFor="item-description">Description</label>
             <textarea id="item-description" value={item.description} onChange={(event) => setItem({ ...item, description: event.target.value })} required maxLength={2000} rows={7} placeholder="Add a little detail…" />
             <div className="detail-fields">
