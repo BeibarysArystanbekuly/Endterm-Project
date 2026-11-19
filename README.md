@@ -49,9 +49,10 @@ linked icons return their actual files rather than the SPA HTML fallback.
 
 `npm run build` generates `dist/sw.js` after Vite finishes. Its cache version is
 a hash of the worker source and every build file, so changes to HTML, JS, CSS,
-icons, or other shell assets create a new version automatically. All build files
+icons, or other shell assets create a new version automatically. All application-shell files
 (including lazy route chunks), the manifest, icons, and `offline.html` are
-precached during installation. A failed download rejects installation and keeps
+precached during installation. Public API JSON and the reachability probe are
+excluded from precaching. A failed download rejects installation and keeps
 the current version available.
 
 The worker registers only in production (use `npm run build` then
@@ -201,8 +202,9 @@ Built shell assets remain versioned and precached. Additional static files under
 when served with `Cache-Control: public` and a supported image/font extension.
 Query-bearing static URLs are excluded to avoid saving signed/private URLs.
 
-HTTP API caching is restricted to same-origin GET `/api/public/items` and
-`/api/public/items/<positive-id>`, with only the supported list query parameters.
+HTTP API caching is restricted to same-origin GET `/api/public/items.json` and
+`/api/public/items/<positive-id>.json` (extensionless forms are also accepted),
+with only the supported list query parameters.
 Requests must use `credentials: 'omit'` and contain no authorization, cookie,
 API-key, or auth-token headers. Only successful JSON responses explicitly marked
 `Cache-Control: public` are stored. Private/no-store/no-cache responses, unsafe
@@ -211,11 +213,17 @@ responses include `X-Itemspace-Data-Source: cache` and their saved timestamp.
 Access errors and missing-record responses invalidate the corresponding copy;
 network failures, timeouts, and server errors can use an unexpired saved copy.
 
-**The current backend is a localStorage simulator, not an HTTP server.** It does
-not issue requests to those public endpoints; the worker's public-HTTP strategy
-is ready for an explicitly public backend, without inventing one or sending local
-collection records to it. The working app instead uses `offlineData.js` at the
-service boundary to persist successful list/detail reads across reloads. When
+The **Public demo catalog** at `/#/catalog` uses real HTTP JSON list and detail
+endpoints containing fictional, read-only sample entries. The build emits these
+files from `publicCatalogData.js`; Vite development/preview and Firebase Hosting
+serve them with explicit public-cache headers. The JSON is excluded from shell
+precaching: only successfully fetched entries enter the managed runtime cache.
+Catalog views label offline copies, handle missing/uncached entries, and refresh
+after verified reconnection. The public catalog never includes local collection
+records, account information, or authentication credentials.
+
+The editable collection continues to use its localStorage-backed simulator.
+`offlineData.js` persists those browser-local list/detail reads separately. When
 offline, it returns the matching saved snapshot immediately; online failures can
 also fall back. Unvisited/expired requests show the existing retryable error UI.
 Both list and detail views label saved fallback data with its timestamp.
@@ -236,6 +244,14 @@ notices in the list and editor. A previously unvisited query/item should show a
 retryable error. Reconnect and select Reload (or reopen the item) to fetch fresh
 data. `npm test` covers persistence, notices, expiration, bounds, mutations,
 privacy exclusions, and failure recovery.
+
+The browser acceptance suite in `tests/mobile/pwa-audit.spec.js` checks the
+processed manifest and browser installability, actual waiting-worker activation
+through **Update now**, old shell-cache removal, and preservation of browser data.
+It also verifies real public HTTP list/detail requests in CacheStorage, reading
+both with the browser network disabled, failure for an unvisited detail, and
+automatic recovery on reconnection. The installability check uses a new isolated
+browser profile because browsers prohibit installation in incognito contexts.
 
 ## Collection behavior
 
@@ -306,6 +322,8 @@ fetching an item. Valid IDs that are absent from the API show Item not found.
 | --- | --- |
 | `/` | Home |
 | `/about` | About |
+| `/catalog` | Read-only public demo catalog |
+| `/catalog/:id` | Public demo entry details |
 | `/items` | Items list |
 | `/items/new` | Create item |
 | `/items/:id` | Item details and editor |
@@ -320,6 +338,9 @@ The app uses React Router's HashRouter. Direct links use hash paths such as
 navigation, nested routes, and browser Back/Forward work without document reloads.
 
 ## Verification
+
+See [ACCEPTANCE.md](ACCEPTANCE.md) for the acceptance results, evidence, and public
+deployment links.
 
 `npm test` runs the editor's controlled async regression cases and real React
 Router integration tests covering direct URLs, remount/refresh behavior, history,

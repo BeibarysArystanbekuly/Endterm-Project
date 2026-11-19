@@ -13,6 +13,7 @@ const LoginPage = lazy(() => import('./pages/LoginPage.jsx'))
 const SignupPage = lazy(() => import('./pages/SignupPage.jsx'))
 const ProfilePage = lazy(() => import('./pages/ProfilePage.jsx'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage.jsx'))
+const PublicCatalogPage = lazy(() => import('./pages/PublicCatalogPage.jsx'))
 
 export default function App() {
   return (
@@ -21,6 +22,8 @@ export default function App() {
         <Route index element={<HomePage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="offline" element={<OfflinePage />} />
+        <Route path="catalog" element={<PublicCatalogPage />} />
+        <Route path="catalog/:id" element={<PublicCatalogPage />} />
         <Route path="items" element={<ItemsPage />}>
           <Route path="new" element={<ItemDetailsPage />} />
           <Route path=":id" element={<ItemDetailsPage />} />

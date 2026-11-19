@@ -56,12 +56,14 @@ async function touchTargets(page) {
 }
 
 test('all routes fit the viewport with readable controls', async ({ page }, testInfo) => {
-  for (const route of ['/', '/about', '/items', '/items/1', '/items/new', '/dashboard', '/login', '/signup', '/profile', '/offline', '/missing']) {
+  for (const route of ['/', '/about', '/items', '/items/1', '/items/new', '/catalog', '/catalog/1', '/dashboard', '/login', '/signup', '/profile', '/offline', '/missing']) {
     await page.goto('/#' + route)
     await expect(page.locator('main h1').first()).toBeVisible()
     if (route === '/items' || route === '/items/1') await expect(page.locator('.item-card').first()).toBeVisible()
     if (route === '/items/1') await expect(page.getByLabel('Name', { exact: true })).toHaveValue(records[0].name)
     if (route === '/dashboard') await expect(page.getByRole('group', { name: 'Total items', exact: true })).toBeVisible()
+    if (route === '/catalog') await expect(page.getByRole('link', { name: /Field notebook/ })).toBeVisible()
+    if (route === '/catalog/1') await expect(page.getByRole('heading', { name: 'Field notebook' })).toBeVisible()
     if (route === '/login' || route === '/signup' || route === '/profile') await expect(page.getByLabel('Email', { exact: true })).toBeVisible()
     await noOverflow(page)
     await touchTargets(page)

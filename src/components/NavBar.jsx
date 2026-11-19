@@ -39,6 +39,7 @@ export default function NavBar() {
         onClick={(event) => { if (event.target.closest('a')) closeMenu() }}>
         <NavLink to="/" end>Home</NavLink>
         <NavLink to="/items">Items</NavLink>
+        <NavLink to="/catalog">Public catalog</NavLink>
         <NavLink to="/dashboard">Dashboard</NavLink>
         <NavLink to="/about">About</NavLink>
         {initializing ? <span className="nav-auth-status" role="status">Checking session…</span> : user ? (

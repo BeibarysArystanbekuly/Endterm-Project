@@ -2,6 +2,43 @@
   display:none
 }
 
+.catalog-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));
+  gap:24px
+}
+
+.catalog-card,.catalog-detail {
+  min-width:0;
+  padding:24px
+}
+
+.catalog-card {
+  display:block
+}
+
+.catalog-card h2,.catalog-detail h2 {
+  font-size:24px;
+  margin:12px 0
+}
+
+.catalog-card > p:not(.eyebrow),.catalog-detail > p:not(.eyebrow) {
+  margin:16px 0;
+  line-height:1.7
+}
+
+.catalog-card > span {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  color:#345942;
+  font-weight:600
+}
+
+.catalog-card:focus-visible {
+  outline-offset:-4px
+}
+
 .app-shell .button {
   min-height:44px
 }

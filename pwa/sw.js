@@ -158,7 +158,7 @@ self.addEventListener('fetch', (event) => {
   // public. Credentialed requests and unknown query parameters bypass caching.
   const publicQuery = [...url.searchParams.keys()].every((key) =>
     ['search', 'category', 'status', 'priority', 'sort', 'page', 'limit'].includes(key))
-  if (/^\/api\/public\/items(?:\/[1-9]\d*)?$/.test(url.pathname) && publicQuery && request.credentials === 'omit') {
+  if (/^\/api\/public\/items(?:\/[1-9]\d*)?(?:\.json)?$/.test(url.pathname) && publicQuery && request.credentials === 'omit') {
     event.respondWith(networkFirst(event))
     return
   }

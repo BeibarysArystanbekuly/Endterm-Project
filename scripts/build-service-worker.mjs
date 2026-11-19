@@ -22,7 +22,7 @@ const urls = []
 for (const file of files) {
   const url = '/' + path.relative(root, file).split(path.sep).map(encodeURIComponent).join('/')
   // This endpoint proves server reachability and must never be precached.
-  if (url !== '/connection-check.json') urls.push(url)
+  if (url !== '/connection-check.json' && !url.startsWith('/api/')) urls.push(url)
   hash.update(url).update(await readFile(file))
 }
 const version = hash.digest('hex').slice(0, 20)
