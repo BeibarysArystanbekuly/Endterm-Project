@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/build-service-worker.mjs",
     "lint": "eslint .",
-    "test": "npm run test:async && npm run test:routes",
+    "test": "npm run test:pwa && npm run test:async && npm run test:routes",
+    "test:pwa": "node --test tests/pwa.test.mjs",
     "test:async": "node --experimental-vm-modules --test tests/async-flows.test.mjs",
     "test:routes": "vitest run",
     "preview": "vite preview"

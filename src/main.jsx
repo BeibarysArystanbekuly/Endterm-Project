@@ -5,6 +5,9 @@ import './styles/global.css'
 import './styles/app.css'
 import App from './App.jsx'
 import AuthProvider from './context/AuthProvider.jsx'
+import { registerServiceWorker } from './services/pwa.js'
+
+registerServiceWorker()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

@@ -45,7 +45,45 @@ DevTools, check **Application > Manifest** for the name, icon previews, start UR
 and installation errors. After deploying, check that `/manifest.json` and all
 linked icons return their actual files rather than the SPA HTML fallback.
 
-This step adds installation metadata. Offline caching is not implemented.
+## Service worker and updates
+
+`npm run build` generates `dist/sw.js` after Vite finishes. Its cache version is
+a hash of the worker source and every build file, so changes to HTML, JS, CSS,
+icons, or other shell assets create a new version automatically. All build files
+(including lazy route chunks), the manifest, icons, and `offline.html` are
+precached during installation. A failed download rejects installation and keeps
+the current version available.
+
+The worker registers only in production (use `npm run build` then
+`npm run preview` to test on localhost). It serves the cached HTML and its matching
+assets together, allowing public collection routes to work offline after the
+first successful installation. If the shell is unavailable and navigation fails,
+the cached offline page offers a recovery link. Authentication still requires
+network access; API, Firebase-reserved, and third-party requests are not cached.
+
+New workers wait instead of taking over immediately. The in-app notification's
+**Update now** button sends `SKIP_WAITING`. Activation deletes only older
+`itemspace-shell-*` caches, claims clients, and reloads controlled tabs once so
+they load the new HTML and matching chunks. Save unfinished edits before updating.
+Collection localStorage and Firebase authentication storage are preserved.
+If all app tabs close, a waiting worker can activate through the normal browser
+lifecycle without a button click.
+
+Update checks run on registration, when the app returns to the foreground,
+on reconnection, and hourly while visible and online. Worker downloads bypass
+the HTTP cache, and Firebase revalidates the worker, HTML, and manifest.
+
+To verify an update in a browser: open the production preview, make a visible
+change, rebuild, and bring the existing tab into focus. Wait for the notification,
+then select **Update now**. Confirm the change appears and old shell caches are
+gone under **Application > Cache Storage**. Turn off DevTools' **Update on reload**
+and **Bypass for network** options when testing the normal lifecycle. With the
+worker active, switch DevTools to Offline and reload or visit an unvisited hash
+route to verify precached lazy chunks. No browser-storage clearing is required.
+
+`npm run test:pwa` covers install failure, activation cleanup, offline shell and
+fallback responses, request exclusions, and explicit activation. `npm test` also
+checks the notification, update discovery, retry, and reload behavior.
 
 ## Architecture
 

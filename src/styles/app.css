@@ -1,3 +1,23 @@
+.update-notification {
+  position:sticky;
+  top:0;
+  z-index:10;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:16px 6%;
+  border-bottom:1px solid #b1c0ad;
+  color:#26332e;
+  background:#edf2e9;
+  box-shadow:0 3px 12px #26332e12
+}
+
+.update-notification p {
+  margin-top:4px
+}
+
 .topbar {
   height:86px;
   border-bottom:1px solid #e2e7df;
