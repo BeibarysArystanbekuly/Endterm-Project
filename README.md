@@ -345,3 +345,36 @@ deployment links.
 `npm test` runs the editor's controlled async regression cases and real React
 Router integration tests covering direct URLs, remount/refresh behavior, history,
 query parameters, 404 handling, CRUD, completion, stale responses, and API storage.
+
+
+## BasketWise product catalog
+
+`/#/products` provides 100 curated Open Food Facts products tagged for Kazakhstan,
+with separately fetched details at `/#/products/:barcode`. The source snapshot was
+retrieved on 2 December 2026. Product data is ODbL, images CC BY-SA. Attribution and
+links to the original product records are shown in the application.
+
+`src/api/products.seed.json` also contains 300 explicitly fictional KZT price
+observations across three fictional demonstration stores, dated 1 December 2026.
+They are independent of Open Food Facts product metadata. Unknown package sizes
+remain null and cannot produce unit prices. Open Prices is not used as a live
+provider because its availability and Kazakhstan coverage remain unverified.
+
+`src/api/productModel.js` documents product and price schemas. `productApi.js`
+is the asynchronous extended Fake API. It filters the complete catalog before
+sorting, counting and pagination. Query parameters are `search`, `category`,
+`brand`, `store`, `minPrice`, `maxPrice`, `unit`, `freshness`, `sort`, `page`, and
+`limit`. Sorting supports name, package price and unit price in both directions.
+Unknown prices sort last. Price filtering applies to matching store observations.
+Unit prices are per kg or L; compare products within the same unit.
+
+`src/services/products.js` deduplicates requests, caches successful responses,
+and performs explicit Open Food Facts v3 barcode lookups with a browser-compatible
+X-User-Agent. Imports require preview and confirmation. They persist in the
+browser under `basketwise-products-v1` and do not create records on Open Food Facts.
+They have no prices until observations are supplied. These public catalog imports
+are device-local; private account baskets are a later implementation stage.
+
+The catalog search is debounced, URL-driven and protected against stale responses.
+The product seed and saved imports work offline once the PWA shell is cached.
+External product lookups require connectivity; missing remote images show a fallback.

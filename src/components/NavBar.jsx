@@ -38,6 +38,7 @@ export default function NavBar() {
       <nav id="primary-navigation" className="navigation" aria-label="Main navigation" data-expanded={expanded}
         onClick={(event) => { if (event.target.closest('a')) closeMenu() }}>
         <NavLink to="/" end>Home</NavLink>
+        <NavLink to="/products">Products</NavLink>
         <NavLink to="/items">Items</NavLink>
         <NavLink to="/catalog">Public catalog</NavLink>
         <NavLink to="/dashboard">Dashboard</NavLink>

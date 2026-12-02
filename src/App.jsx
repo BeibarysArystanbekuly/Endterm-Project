@@ -4,6 +4,9 @@ import RootLayout from './layouts/RootLayout.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import OfflinePage from './pages/OfflinePage.jsx'
 
+const ProductsPage = lazy(() => import('./pages/ProductsPage.jsx'))
+const ProductDetailsPage = lazy(() => import('./pages/ProductDetailsPage.jsx'))
+
 const HomePage = lazy(() => import('./pages/HomePage.jsx'))
 const AboutPage = lazy(() => import('./pages/AboutPage.jsx'))
 const ItemsPage = lazy(() => import('./pages/ItemsPage.jsx'))
@@ -20,6 +23,10 @@ export default function App() {
     <Routes>
       <Route element={<RootLayout />}>
         <Route index element={<HomePage />} />
+        <Route path="products">
+          <Route index element={<ProductsPage />} />
+          <Route path=":id" element={<ProductDetailsPage />} />
+        </Route>
         <Route path="about" element={<AboutPage />} />
         <Route path="offline" element={<OfflinePage />} />
         <Route path="catalog" element={<PublicCatalogPage />} />
