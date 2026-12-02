@@ -113,3 +113,25 @@ test('real public HTTP list and details survive offline in the worker runtime ca
     await expect(page.getByRole('heading', { name: 'Pocket toolkit' })).toBeVisible()
   } finally { await fixture.close() }
 })
+
+
+test('BasketWise products, detail routes and the offline page survive disconnection and reconnect', async ({ page, context }) => {
+  const fixture = await acceptanceOrigin()
+  try {
+    await controlled(page, fixture.origin)
+    await page.goto(fixture.origin + '/#/products')
+    await expect(page.getByText('100 products found', { exact: true })).toBeVisible()
+    await context.setOffline(true)
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await expect(page.getByText('100 products found', { exact: true })).toBeVisible()
+    await page.locator('.product-card').first().click()
+    await expect(page.getByRole('heading', { name: 'Price observations', exact: true })).toBeVisible()
+    await expect(page.getByText(/Offline — BasketWise is unreachable/)).toBeVisible()
+    await page.goto(fixture.origin + '/offline')
+    await expect(page.getByRole('heading', { name: 'You’re offline.', exact: true })).toBeVisible()
+    await page.getByRole('link', { name: 'Open saved products', exact: true }).click()
+    await expect(page.getByText('100 products found', { exact: true })).toBeVisible()
+    await context.setOffline(false)
+    await expect(page.locator('.connection-indicator strong')).toHaveText('Online', { timeout: 20000 })
+  } finally { await fixture.close() }
+})

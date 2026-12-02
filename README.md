@@ -473,3 +473,33 @@ Authentication handles credentials and sessions.
 zero/missing baselines, URL refresh/history, error recovery and account isolation.
 `node tests/live-shopping-ui.mjs` also verifies signup validation, exact dashboard
 totals against a real saved purchase, category links, mobile layout and logout.
+
+## Final deployed verification
+
+Run `npm test` and `npm run build` for the regression suite and production build.
+`npx playwright test --config playwright.deployed.config.js` runs the browser
+acceptance checks directly against the public HTTPS deployment at all five
+configured viewport sizes. One automatic retry is allowed for transient public
+network failures; the JSON report retains retry results. No localhost app server
+is started. Set
+`BASKETWISE_TEST_ORIGIN` to audit another public HTTPS deployment. The service
+worker update test deliberately uses an isolated two-version fixture instead of
+changing production; the other PWA checks use the deployed origin.
+
+`node tests/live-baskets.mjs` and `node tests/live-shopping.mjs` verify real
+Firebase ownership rules and transactions using disposable accounts. Run
+`node tests/live-shopping-ui.mjs` for real browser account switching, direct
+private URLs, private-cache exclusion, failure/retry handling, independently
+calculated store and split-trip totals, and private views at all five sizes.
+It removes the accounts and records it creates.
+
+Failure checks deliberately simulate third-party 503/429/404 responses, network
+failure, timeout and malformed JSON in isolated browser contexts. They also delay
+the Login module to check the loading indicator. The private workflow injects a
+failed write and a read outage, then verifies recovery against real Firebase.
+These checks never change production service availability or security rules.
+
+`node scripts/verify-deployment.mjs` checks SHA-256 equality for every file in the
+local `dist` against HTTPS, along with service-worker/public API response headers.
+Ignored `test-results` files hold browser reports, traces, screenshots and the
+deployment hash report. See `ACCEPTANCE.md` for the final outcomes and limits.

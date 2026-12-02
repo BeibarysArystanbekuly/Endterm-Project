@@ -1,8 +1,9 @@
-import { lazy } from 'react'
+import { lazy, Suspense } from 'react'
 import { Route, Routes, useLocation } from 'react-router'
 import RootLayout from './layouts/RootLayout.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import OfflinePage from './pages/OfflinePage.jsx'
+import LoadingState from './components/LoadingState.jsx'
 
 const CompareBasketPage = lazy(() => import('./pages/CompareBasketPage.jsx'))
 const ShoppingPlanPage = lazy(() => import('./pages/ShoppingPlanPage.jsx'))
@@ -44,8 +45,8 @@ export default function App() {
           <Route path="new" element={<ItemDetailsPage />} />
           <Route path=":id" element={<ItemDetailsPage />} />
         </Route>
-        <Route path="login" element={<LoginPage />} />
-        <Route path="signup" element={<SignupPage />} />
+        <Route path="login" element={<Suspense fallback={<LoadingState>Loading sign-in…</LoadingState>}><LoginPage /></Suspense>} />
+        <Route path="signup" element={<Suspense fallback={<LoadingState>Loading signup…</LoadingState>}><SignupPage /></Suspense>} />
         <Route element={<ProtectedRoute />}>
           <Route path="dashboard" element={<DashboardPage />} />
           <Route path="baskets/:id/compare" element={<CompareBasketPage key={location.pathname} />} />

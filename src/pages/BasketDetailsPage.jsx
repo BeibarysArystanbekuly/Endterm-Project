@@ -34,7 +34,7 @@ export default function BasketDetailsPage() {
         <div className="basket-actions"><button disabled={basket.status === 'purchased'} onClick={() => setEditing(!editing)}>{editing ? 'Close details editor' : 'Edit basket details'}</button>{basket.status !== 'purchased' && <><Link className="button primary" to={`/products?basket=${id}`}>Browse products to add</Link><Link className="button" to={`/baskets/${id}/compare`}>Compare shopping options</Link></>}</div>
         {editing && basket.status !== 'purchased' && <BasketForm key={id} basket={basket} onSaved={() => { setEditing(false); setNotice('Basket details saved.') }} />}
       </section>
-      {basket.status === 'purchased' ? <p className="basket-success" role="status">Purchased ? <Link to={`/purchases/${basket.purchaseId}`}>View purchase record</Link></p> : basket.savedPlanId && <p className="basket-success"><Link to={`/shopping-plans/${basket.savedPlanId}`}>Review saved shopping plan</Link></p>}
+      {basket.status === 'purchased' ? <p className="basket-success" role="status">Purchased · <Link to={`/purchases/${basket.purchaseId}`}>View purchase record</Link></p> : basket.savedPlanId && <p className="basket-success"><Link to={`/shopping-plans/${basket.savedPlanId}`}>Review saved shopping plan</Link></p>}
       {basket.items.length ? <ul className="basket-lines">{basket.items.map((item) => <BasketLine key={item.productId} item={item} basketId={id} readOnly={basket.status === 'purchased'} />)}</ul> : <section className="panel state"><h2>Your basket is empty.</h2><p>Choose products from the catalog and set how many packages you need.</p></section>}
       <section className="panel basket-panel">
         <BasketFeedback action={action} />

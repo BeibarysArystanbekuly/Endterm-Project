@@ -42,6 +42,7 @@ export function lookupProduct(barcode) {
       return normalizeExternalProduct(data.product, code)
     } catch (error) {
       if (error.name === 'AbortError') throw new Error('Product lookup timed out. Try again shortly.')
+      if (error instanceof SyntaxError) throw new Error('The product response could not be read. Try the lookup again shortly.')
       if (error instanceof TypeError) throw new Error('Could not reach Open Food Facts. Check your connection and retry.')
       throw error
     } finally { clearTimeout(timeout) }

@@ -212,5 +212,5 @@ test('saved data and the offline recovery page remain usable without a connectio
   await context.setOffline(false)
   await expect(page.getByText('Online — connection restored')).toBeVisible()
   await page.getByRole('button', { name: 'Retry Connection' }).click()
-  await expect(page.getByRole('heading', { name: 'A little order. A clearer view.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'A smarter basket starts here.' })).toBeVisible()
 })

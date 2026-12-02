@@ -97,6 +97,14 @@ describe('BasketWise catalog', () => {
     expect(localStorage.getItem(api.PRODUCT_STORAGE_KEY)).toBeNull()
   })
 
+  it('reports malformed public JSON and permits a successful retry of the same barcode', async () => {
+    const fetch = vi.fn().mockResolvedValueOnce({ ok: true, status: 200, json: async () => { throw new SyntaxError('Bad JSON') } }).mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ product: { product_name: 'Recovered product' } }) })
+    vi.stubGlobal('fetch', fetch)
+    await expect(lookupProduct('1234567890198')).rejects.toThrow('product response could not be read')
+    await expect(lookupProduct('1234567890198')).resolves.toMatchObject({ name: 'Recovered product' })
+    expect(fetch).toHaveBeenCalledTimes(2)
+  })
+
   it('normalizes unsupported query values and preserves zero-price bounds', () => {
     expect(normalizeProductQuery('page=-1&limit=999&minPrice=0&maxPrice=bad&sort=bad')).toMatchObject({ page: 1, limit: 20, minPrice: 0, maxPrice: '', sort: 'name' })
   })

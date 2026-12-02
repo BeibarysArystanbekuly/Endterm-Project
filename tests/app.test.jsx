@@ -258,7 +258,7 @@ describe('collection behavior through routed pages', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Mark complete' }))
     await act(async () => { window.history.back() })
     await waitFor(() => expect(screen.queryByLabelText('Name')).toBeNull())
-    expect((await itemLink(2)).getAttribute('aria-disabled')).toBe('false')
+    await waitFor(async () => expect((await itemLink(2)).getAttribute('aria-disabled')).toBe('false'))
     await act(async () => { completion.resolve(record(1, { status: 'Completed' })) })
     expect(screen.queryByText(/Item #1 marked complete/)).toBeNull()
   })
