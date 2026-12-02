@@ -20,7 +20,7 @@ export default function RootLayout() {
             <Outlet />
           </Suspense>
         </NavigationBoundary>
-        <footer className="page-footer"><span>Made for the details that matter.</span><span>ITEMSPACE / YOUR COLLECTION</span></footer>
+        <footer className="page-footer"><span>Made for the details that matter.</span><span>ENDTERM PROJECT / YOUR COLLECTION</span></footer>
       </main>
     </div>
   )

@@ -33,13 +33,13 @@ export function checkConnection() {
       url.searchParams.set('t', String(Date.now()))
       const response = await fetch(url, { cache: 'no-store', credentials: 'omit', signal })
       const body = response.ok && await response.json()
-      online = body?.app === 'itemspace' && body?.status === 'ok'
+      online = body?.app === 'endterm-project' && body?.status === 'ok'
     } catch { /* A timeout, captive portal, server error or network failure is offline. */ }
     finally { clearTimeout(timeout) }
     if (current !== epoch) return false
     pending = null
     publish({ status: online ? 'online' : 'offline', checking: false })
-    if (online && previousStatus === 'offline') window.dispatchEvent(new Event('itemspace:reconnected'))
+    if (online && previousStatus === 'offline') window.dispatchEvent(new Event('endterm-project:reconnected'))
     return online
   })
   return pending

@@ -18,7 +18,7 @@ function middleware(request, response, next) {
 
 export default function publicCatalogPlugin() {
   return {
-    name: 'itemspace-public-catalog',
+    name: 'endterm-project-public-catalog',
     configureServer(server) { server.middlewares.use(middleware) },
     configurePreviewServer(server) { server.middlewares.use(middleware) },
     generateBundle() {

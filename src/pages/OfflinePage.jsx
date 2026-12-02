@@ -10,11 +10,11 @@ export default function OfflinePage({ navigationFailed = false, onRetry }) {
 
   async function retry() {
     setChecking(true)
-    setMessage('Checking the connection to Itemspace…')
+    setMessage('Checking the connection to Endterm Project…')
     const online = await checkConnection()
     setChecking(false)
     if (!online) {
-      setMessage('Still unable to reach Itemspace. You can keep using saved pages and try again shortly.')
+      setMessage('Still unable to reach Endterm Project. You can keep using saved pages and try again shortly.')
       return
     }
     if (onRetry) onRetry()

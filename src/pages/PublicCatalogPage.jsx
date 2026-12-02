@@ -23,11 +23,11 @@ export default function PublicCatalogPage() {
   }, [id, attempt])
 
   useEffect(() => {
-    window.addEventListener('itemspace:reconnected', reload)
+    window.addEventListener('endterm-project:reconnected', reload)
     // Cache a successful first visit once a newly installed worker takes control.
     navigator.serviceWorker?.addEventListener('controllerchange', reload)
     return () => {
-      window.removeEventListener('itemspace:reconnected', reload)
+      window.removeEventListener('endterm-project:reconnected', reload)
       navigator.serviceWorker?.removeEventListener('controllerchange', reload)
     }
   }, [reload])

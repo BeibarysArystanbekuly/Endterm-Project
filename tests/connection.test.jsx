@@ -10,7 +10,7 @@ afterEach(() => {
   vi.resetModules()
 })
 
-const success = () => ({ ok: true, json: async () => ({ app: 'itemspace', status: 'ok' }) })
+const success = () => ({ ok: true, json: async () => ({ app: 'endterm-project', status: 'ok' }) })
 
 it('detects an unreachable server when navigator reports online and restores connectivity after a real probe', async () => {
   const fetcher = vi.fn().mockRejectedValue(new Error('No internet'))
@@ -20,12 +20,12 @@ it('detects an unreachable server when navigator reports online and restores con
   const { default: Indicator } = await import('../src/components/ConnectionIndicator.jsx')
   render(<MemoryRouter><Indicator /></MemoryRouter>)
   await screen.findByRole('button', { name: 'Retry Connection' })
-  expect(screen.getByText(/Itemspace is unreachable/)).toBeTruthy()
+  expect(screen.getByText(/Endterm Project is unreachable/)).toBeTruthy()
   const [url, options] = fetcher.mock.calls[0]
   expect(url.pathname).toBe('/connection-check.json')
   expect(options).toMatchObject({ cache: 'no-store', credentials: 'omit' })
   const restored = vi.fn()
-  window.addEventListener('itemspace:reconnected', restored, { once: true })
+  window.addEventListener('endterm-project:reconnected', restored, { once: true })
   fetcher.mockResolvedValue(success())
   fireEvent.click(screen.getByRole('button', { name: 'Retry Connection' }))
   await screen.findByText('Online')

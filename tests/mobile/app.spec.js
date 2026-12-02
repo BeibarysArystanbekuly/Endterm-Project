@@ -206,7 +206,7 @@ test('saved data and the offline recovery page remain usable without a connectio
   await touchTargets(page)
   await page.goto('/offline')
   await expect(page.getByRole('heading', { name: 'You’re offline.' })).toBeVisible()
-  await expect(page.getByText(/Offline — Itemspace is unreachable/)).toBeVisible()
+  await expect(page.getByText(/Offline — Endterm Project is unreachable/)).toBeVisible()
   await noOverflow(page)
   await touchTargets(page)
   await page.getByRole('button', { name: 'Retry Connection' }).click()

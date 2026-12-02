@@ -1,15 +1,15 @@
 /* Build placeholders are replaced by scripts/build-service-worker.mjs. */
 const VERSION = "__BUILD_VERSION__"
 const PRECACHE_URLS = ["__PRECACHE_URLS__"]
-const CACHE_PREFIX = 'itemspace-shell-'
+const CACHE_PREFIX = 'endterm-project-shell-'
 const CACHE_NAME = CACHE_PREFIX + VERSION
 const SHELL_URLS = new Set(PRECACHE_URLS)
-const RUNTIME_PREFIX = 'itemspace-runtime-'
+const RUNTIME_PREFIX = 'endterm-project-runtime-'
 const STATIC_CACHE = RUNTIME_PREFIX + 'static-v1'
 const PUBLIC_CACHE = RUNTIME_PREFIX + 'public-v1'
 const STATIC_POLICY = { maxEntries: 60, maxAge: 30 * 24 * 60 * 60 * 1000 }
 const PUBLIC_POLICY = { maxEntries: 50, maxAge: 7 * 24 * 60 * 60 * 1000 }
-const SAVED_AT = 'X-Itemspace-Cached-At'
+const SAVED_AT = 'X-Endterm-Project-Cached-At'
 let cacheWrites = Promise.resolve()
 
 function publicResponse(response, json = false) {
@@ -91,7 +91,7 @@ async function networkFirst(event) {
   const cached = await cachedRuntime(PUBLIC_CACHE, request, PUBLIC_POLICY)
   if (cached) {
     const headers = new Headers(cached.headers)
-    headers.set('X-Itemspace-Data-Source', 'cache')
+    headers.set('X-Endterm-Project-Data-Source', 'cache')
     return new Response(await cached.arrayBuffer(), { status: cached.status, headers })
   }
   return failedResponse || offlineResponse()

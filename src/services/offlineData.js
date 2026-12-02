@@ -1,7 +1,7 @@
 import { DATA_KEY } from '../api/settings.js'
 import { isOffline } from './connection.js'
 
-export const OFFLINE_DATA_KEY = 'itemspace-offline-collection-v1'
+export const OFFLINE_DATA_KEY = 'endterm-project-offline-collection-v1'
 export const OFFLINE_DATA_TTL = 7 * 24 * 60 * 60 * 1000
 export const OFFLINE_DATA_LIMIT = 50
 const MAX_BYTES = 2 * 1024 * 1024

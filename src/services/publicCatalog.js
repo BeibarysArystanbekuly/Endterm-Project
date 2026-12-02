@@ -14,8 +14,8 @@ async function publicRequest(path) {
       throw Object.assign(new Error('Public catalog item not found.'), { status: 404 })
     }
     const value = await response.json()
-    const cacheInfo = response.headers.get('X-Itemspace-Data-Source') === 'cache'
-      ? { source: 'offline', savedAt: Number(response.headers.get('X-Itemspace-Cached-At')) } : undefined
+    const cacheInfo = response.headers.get('X-Endterm-Project-Data-Source') === 'cache'
+      ? { source: 'offline', savedAt: Number(response.headers.get('X-Endterm-Project-Cached-At')) } : undefined
     return cacheInfo ? { ...value, cacheInfo } : value
   } catch (error) {
     if (error.status === 404) throw error

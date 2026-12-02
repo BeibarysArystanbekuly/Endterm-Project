@@ -25,7 +25,7 @@ function worker(options = {}) {
         async match(path) { return store.get(keyFor(path))?.clone() },
         async put(key, response) { if (options.quotaFails) throw new Error('Quota'); store.set(keyFor(key), response.clone()) },
         async delete(key) { return store.delete(keyFor(key)) },
-        async keys() { return [...store.keys()].map((key) => new Request(new URL(key, 'https://itemspace.test'))) },
+        async keys() { return [...store.keys()].map((key) => new Request(new URL(key, 'https://endterm-project.test'))) },
       }
     },
     async keys() { return [...stores.keys()] },
@@ -35,7 +35,7 @@ function worker(options = {}) {
     .replace('"__BUILD_VERSION__"', '"test-v2"')
     .replace('["__PRECACHE_URLS__"]', JSON.stringify(urls)), {
     self: {
-      location: { origin: 'https://itemspace.test' },
+      location: { origin: 'https://endterm-project.test' },
       clients: { async claim() { calls.claimed++ } },
       async skipWaiting() { calls.skipped++ },
       addEventListener(type, handler) { events.set(type, handler) },
@@ -43,7 +43,7 @@ function worker(options = {}) {
     caches, URL, Response, Headers, AbortController,
     setTimeout: (callback, delay) => setTimeout(callback, options.fastTimeout ? 1 : delay), clearTimeout,
     Request: class extends Request {
-      constructor(url, options) { super(new URL(url.url || url, 'https://itemspace.test'), { credentials: url.credentials, ...options }) }
+      constructor(url, options) { super(new URL(url.url || url, 'https://endterm-project.test'), { credentials: url.credentials, ...options }) }
     },
     async fetch(request) {
       calls.network.push(request)
@@ -61,7 +61,7 @@ function worker(options = {}) {
     let response
     const pending = []
     events.get('fetch')({
-      request: { url: new URL(path, 'https://itemspace.test').href, method: 'GET', mode: 'cors', headers: new Headers(), credentials: 'omit', ...options },
+      request: { url: new URL(path, 'https://endterm-project.test').href, method: 'GET', mode: 'cors', headers: new Headers(), credentials: 'omit', ...options },
       respondWith(value) { response = value },
       waitUntil(value) { pending.push(value) },
     })
@@ -73,25 +73,25 @@ function worker(options = {}) {
 test('installation precaches every shell file without forcing activation', async () => {
   const sw = worker()
   await sw.lifecycle('install')
-  assert.equal(sw.stores.get('itemspace-shell-test-v2').size, urls.length)
+  assert.equal(sw.stores.get('endterm-project-shell-test-v2').size, urls.length)
   assert.ok(sw.calls.requests.every((request) => request.cache === 'reload'))
   assert.equal(sw.calls.skipped, 0)
 })
 
 test('failed installation removes the incomplete new cache and preserves the previous version', async () => {
   const sw = worker({ failInstall: true })
-  await sw.caches.open('itemspace-shell-old')
+  await sw.caches.open('endterm-project-shell-old')
   await assert.rejects(sw.lifecycle('install'), /Download failed/)
-  assert.deepEqual([...sw.stores.keys()], ['itemspace-shell-old'])
+  assert.deepEqual([...sw.stores.keys()], ['endterm-project-shell-old'])
 })
 
-test('activation removes only outdated Itemspace caches and claims open clients', async () => {
+test('activation removes only outdated Endterm Project caches and claims open clients', async () => {
   const sw = worker()
   await sw.lifecycle('install')
-  await sw.caches.open('itemspace-shell-old')
+  await sw.caches.open('endterm-project-shell-old')
   await sw.caches.open('another-app-cache')
   await sw.lifecycle('activate')
-  assert.deepEqual([...sw.stores.keys()].sort(), ['another-app-cache', 'itemspace-runtime-public-v1', 'itemspace-runtime-static-v1', 'itemspace-shell-test-v2'])
+  assert.deepEqual([...sw.stores.keys()].sort(), ['another-app-cache', 'endterm-project-runtime-public-v1', 'endterm-project-runtime-static-v1', 'endterm-project-shell-test-v2'])
   assert.equal(sw.calls.claimed, 1)
 })
 
@@ -118,7 +118,7 @@ test('missing shell uses the offline page on network errors and HTTP failures', 
   for (const options of [{ networkFails: true }, { networkStatus: 503 }]) {
     const sw = worker(options)
     await sw.lifecycle('install')
-    sw.stores.get('itemspace-shell-test-v2').delete('/index.html')
+    sw.stores.get('endterm-project-shell-test-v2').delete('/index.html')
     const response = await sw.fetchRequest('/', { mode: 'navigate' })
     assert.match(await response.text(), /offline.html$/)
   }
@@ -127,7 +127,7 @@ test('missing shell uses the offline page on network errors and HTTP failures', 
 test('the dedicated offline route is available from cache without the application shell', async () => {
   const sw = worker({ networkFails: true })
   await sw.lifecycle('install')
-  sw.stores.get('itemspace-shell-test-v2').delete('/index.html')
+  sw.stores.get('endterm-project-shell-test-v2').delete('/index.html')
   for (const route of ['/offline', '/offline/', '/offline.html']) {
     assert.match(await (await sw.fetchRequest(route, { mode: 'navigate' })).text(), /offline.html$/)
   }
@@ -159,7 +159,7 @@ test('public list and detail data use network first, then a labelled offline cop
   assert.equal(await (await sw.fetchRequest('/api/public/items/1')).text(), options.body)
   options.networkFails = true
   const cached = await sw.fetchRequest('/api/public/items/1')
-  assert.equal(cached.headers.get('X-Itemspace-Data-Source'), 'cache')
+  assert.equal(cached.headers.get('X-Endterm-Project-Data-Source'), 'cache')
   assert.equal(await cached.text(), options.body)
   assert.equal((await sw.fetchRequest('/api/public/items/99')).status, 503)
 })
@@ -214,10 +214,10 @@ test('runtime public cache is bounded and expired entries are removed', async ()
   const options = { headers: publicHeaders }
   const sw = worker(options)
   for (let id = 1; id <= 55; id++) await sw.fetchRequest(`/api/public/items/${id}`)
-  const cache = sw.stores.get('itemspace-runtime-public-v1')
+  const cache = sw.stores.get('endterm-project-runtime-public-v1')
   assert.equal(cache.size, 50)
   assert.equal(cache.has('/api/public/items/1'), false)
-  cache.set('/api/public/items/55', new Response('{}', { headers: { ...publicHeaders, 'X-Itemspace-Cached-At': '1' } }))
+  cache.set('/api/public/items/55', new Response('{}', { headers: { ...publicHeaders, 'X-Endterm-Project-Cached-At': '1' } }))
   options.networkFails = true
   assert.equal((await sw.fetchRequest('/api/public/items/55')).status, 503)
   assert.equal(cache.has('/api/public/items/55'), false)
@@ -228,14 +228,14 @@ test('network timeouts and server failures use a saved public copy', async () =>
   const sw = worker(options)
   await sw.fetchRequest('/api/public/items')
   options.hangs = true
-  assert.equal((await sw.fetchRequest('/api/public/items')).headers.get('X-Itemspace-Data-Source'), 'cache')
+  assert.equal((await sw.fetchRequest('/api/public/items')).headers.get('X-Endterm-Project-Data-Source'), 'cache')
   options.hangs = false
   options.networkStatus = 503
-  assert.equal((await sw.fetchRequest('/api/public/items')).headers.get('X-Itemspace-Data-Source'), 'cache')
+  assert.equal((await sw.fetchRequest('/api/public/items')).headers.get('X-Endterm-Project-Data-Source'), 'cache')
 })
 
 test('concurrent static downloads cannot exceed the entry bound', async () => {
   const sw = worker({ headers: { 'Cache-Control': 'public, max-age=3600' } })
   await Promise.all(Array.from({ length: 65 }, (_, id) => sw.fetchRequest(`/images/photo-${id}.webp`)))
-  assert.equal(sw.stores.get('itemspace-runtime-static-v1').size, 60)
+  assert.equal(sw.stores.get('endterm-project-runtime-static-v1').size, 60)
 })

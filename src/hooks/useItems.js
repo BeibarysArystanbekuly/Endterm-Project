@@ -37,8 +37,8 @@ export default function useItems(queryString = '') {
       setRequest((previous) => ({ ...previous, status: 'loading', error: '' }))
       setRefresh((previous) => previous + 1)
     }
-    window.addEventListener('itemspace:reconnected', reconnect)
-    return () => window.removeEventListener('itemspace:reconnected', reconnect)
+    window.addEventListener('endterm-project:reconnected', reconnect)
+    return () => window.removeEventListener('endterm-project:reconnected', reconnect)
   }, [])
 
   return { ...request, status: request.queryString === queryString ? request.status : 'loading', reload }

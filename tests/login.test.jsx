@@ -188,7 +188,7 @@ it.each(['/login', '/signup'])('redirects signed-in users from %s to their profi
 it('supports logout from the NavBar on a public page', async () => {
   firebase.onAuthStateChanged.mockImplementation((auth, callback) => { notifyUser = callback; callback(member); return () => {} })
   await openLogin('/about')
-  await screen.findByRole('heading', { name: 'About Itemspace' })
+  await screen.findByRole('heading', { name: 'About Endterm Project' })
   fireEvent.click(screen.getByRole('button', { name: 'Logout' }))
   await screen.findByRole('heading', { name: 'Login' })
   expect(firebase.signOut).toHaveBeenCalledTimes(1)

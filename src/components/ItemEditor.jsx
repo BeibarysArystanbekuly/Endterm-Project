@@ -58,8 +58,8 @@ export default function ItemEditor({ id, navigation, onClose, onSaved, onBusy, o
         setAttempt((value) => value + 1)
       }
     }
-    window.addEventListener('itemspace:reconnected', reconnect)
-    return () => window.removeEventListener('itemspace:reconnected', reconnect)
+    window.addEventListener('endterm-project:reconnected', reconnect)
+    return () => window.removeEventListener('endterm-project:reconnected', reconnect)
   }, [status, cacheInfo, dirty, operation])
 
   useEffect(() => {

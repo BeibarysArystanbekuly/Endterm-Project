@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#345942" />
-    <title>Offline — Itemspace</title>
+    <title>Offline — Endterm Project</title>
     <style>
       * { box-sizing: border-box; }
       body { margin: 0; min-height: 100vh; padding: 24px; display: grid; place-items: center; font: 16px/1.7 'Segoe UI', sans-serif; color: #26332e; background: #f7f8f5; }
@@ -23,7 +23,7 @@
   </head>
   <body>
     <main>
-      <p class="brand">Itemspace / Your collection</p>
+      <p class="brand">Endterm Project / Your collection</p>
       <p id="connection" role="status" aria-live="polite">Checking connection…</p>
       <h1>You’re offline.</h1>
       <p>We couldn’t open the page you requested. It may not be saved on this device yet.</p>
@@ -56,17 +56,17 @@
         if (pending) return
         pending = true
         button.disabled = true
-        feedback.textContent = 'Checking the connection to Itemspace…'
+        feedback.textContent = 'Checking the connection to Endterm Project…'
         const controller = new AbortController()
         const timeout = setTimeout(() => controller.abort(), 5000)
         let online = false
         try {
           const response = await fetch('/connection-check.json?t=' + Date.now(), { cache: 'no-store', credentials: 'omit', signal: controller.signal })
           const body = response.ok && await response.json()
-          online = body && body.app === 'itemspace' && body.status === 'ok'
+          online = body && body.app === 'endterm-project' && body.status === 'ok'
         } catch { /* Keep the recovery page usable without a network. */ }
         finally { clearTimeout(timeout); pending = false; button.disabled = false }
-        indicator.textContent = online ? 'Online — connection restored' : 'Offline — Itemspace is unreachable'
+        indicator.textContent = online ? 'Online — connection restored' : 'Offline — Endterm Project is unreachable'
         feedback.textContent = online ? 'Connection restored. You can return to your workspace.' : 'Still unable to connect. Keep using saved pages, or try again shortly.'
         if (online && (manual || (wasOffline && !dedicated))) resume()
         wasOffline = !online

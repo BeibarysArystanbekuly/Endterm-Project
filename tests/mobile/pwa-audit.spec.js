@@ -61,7 +61,7 @@ test('browser reports a valid installable manifest', async ({ playwright }, test
     const cdp = await context.newCDPSession(page)
     const manifest = await cdp.send('Page.getAppManifest')
     expect(manifest.errors).toEqual([])
-    expect(JSON.parse(manifest.data)).toMatchObject({ display: 'standalone', short_name: 'Itemspace' })
+    expect(JSON.parse(manifest.data)).toMatchObject({ display: 'standalone', short_name: 'Endterm Project' })
     await expect.poll(async () => (await cdp.send('Page.getInstallabilityErrors')).installabilityErrors).toEqual([])
   } finally { await context.close(); await fixture.close() }
 })
@@ -85,9 +85,9 @@ test('a waiting update activates by button, reloads the new shell, and preserves
     await expect(second.locator('meta[name="audit-version"]')).toHaveAttribute('content', 'two')
     expect(await page.evaluate(() => localStorage.getItem('audit-preserved'))).toBe('keep-me')
     const activeCaches = await page.evaluate(() => caches.keys())
-    for (const name of oldCaches.filter((name) => name.startsWith('itemspace-shell-'))) expect(activeCaches).not.toContain(name)
-    expect(activeCaches.filter((name) => name.startsWith('itemspace-shell-'))).toHaveLength(1)
-    expect(await second.evaluate(async () => (await (await caches.open('itemspace-runtime-public-v1')).keys()).length)).toBe(1)
+    for (const name of oldCaches.filter((name) => name.startsWith('endterm-project-shell-'))) expect(activeCaches).not.toContain(name)
+    expect(activeCaches.filter((name) => name.startsWith('endterm-project-shell-'))).toHaveLength(1)
+    expect(await second.evaluate(async () => (await (await caches.open('endterm-project-runtime-public-v1')).keys()).length)).toBe(1)
   } finally { await fixture.close() }
 })
 
@@ -99,7 +99,7 @@ test('real public HTTP list and details survive offline in the worker runtime ca
     await expect(page.getByRole('link', { name: /Field notebook/ })).toBeVisible()
     await page.getByRole('link', { name: /Field notebook/ }).click()
     await expect(page.getByRole('heading', { name: 'Field notebook' })).toBeVisible()
-    await expect.poll(() => page.evaluate(async () => (await (await caches.open('itemspace-runtime-public-v1')).keys()).length)).toBe(2)
+    await expect.poll(() => page.evaluate(async () => (await (await caches.open('endterm-project-runtime-public-v1')).keys()).length)).toBe(2)
     await context.setOffline(true)
     await page.reload()
     await expect(page.getByRole('heading', { name: 'Field notebook' })).toBeVisible()

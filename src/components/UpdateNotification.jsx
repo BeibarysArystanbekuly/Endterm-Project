@@ -8,8 +8,8 @@ export default function UpdateNotification() {
   return (
     <aside className="update-notification" aria-label="Application update">
       <div role="status" aria-live="polite">
-        <strong>A new version of Itemspace is available.</strong>
-        <p>{error || 'Save any unfinished edits before updating. Open Itemspace tabs will reload.'}</p>
+        <strong>A new version of Endterm Project is available.</strong>
+        <p>{error || 'Save any unfinished edits before updating. Open Endterm Project tabs will reload.'}</p>
       </div>
       <button className="primary" type="button" onClick={activateUpdate} disabled={updating}>
         {updating ? 'Updating…' : 'Update now'}

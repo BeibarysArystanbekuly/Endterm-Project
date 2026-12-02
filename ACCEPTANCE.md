@@ -1,12 +1,12 @@
-# Task 7 acceptance verification
+# Endterm Project acceptance verification
 
 Verified on 2026-11-19.
 
-- Application: https://task-7-816b5.web.app
-- Public demo catalog: https://task-7-816b5.web.app/#/catalog
-- Offline page: https://task-7-816b5.web.app/offline
-- Public list JSON: https://task-7-816b5.web.app/api/public/items.json
-- Public detail JSON: https://task-7-816b5.web.app/api/public/items/1.json
+- Application: https://endterm-project-c0b1a.web.app
+- Public demo catalog: https://endterm-project-c0b1a.web.app/#/catalog
+- Offline page: https://endterm-project-c0b1a.web.app/offline
+- Public list JSON: https://endterm-project-c0b1a.web.app/api/public/items.json
+- Public detail JSON: https://endterm-project-c0b1a.web.app/api/public/items/1.json
 
 | Criterion | Result | Evidence |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ npm test
 npm run test:mobile
 ```
 
-Set `PWA_AUDIT_ORIGIN=https://task-7-816b5.web.app` when running the installability
+Set `PWA_AUDIT_ORIGIN=https://endterm-project-c0b1a.web.app` when running the installability
 and public-HTTP acceptance tests against production. The update test always uses
 its own isolated local server and never changes production. If an older version
 is open, select **Update now** to load the current deployment.

@@ -71,7 +71,7 @@ export async function registerServiceWorker() {
     setInterval(checkForUpdate, 60 * 60 * 1000)
   } catch (error) {
     // Registration failure must not prevent normal online use.
-    console.warn('Itemspace offline support could not start:', error)
+    console.warn('Endterm Project offline support could not start:', error)
     started = false
   }
 }

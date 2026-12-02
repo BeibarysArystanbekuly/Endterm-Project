@@ -16,14 +16,14 @@ async function page(pathname = '/offline', search = '') {
   vm.runInNewContext(script, {
     document: { getElementById: (id) => elements.get(id), addEventListener() {}, visibilityState: 'visible' },
     window: { addEventListener: (type, handler) => { events[type] = handler } },
-    location: { pathname, search, origin: 'https://itemspace.test',
+    location: { pathname, search, origin: 'https://endterm-project.test',
       reload: () => { state.reloads++ }, replace: (target) => { state.target = target } },
     URL, URLSearchParams, AbortController, setTimeout, clearTimeout,
     setInterval() {},
     async fetch(url, options) {
       state.checks.push({ url, options })
       if (!state.online) throw new Error('Offline')
-      return { ok: true, json: async () => ({ app: 'itemspace', status: 'ok' }) }
+      return { ok: true, json: async () => ({ app: 'endterm-project', status: 'ok' }) }
     },
   })
   await new Promise(setImmediate)
@@ -63,10 +63,10 @@ test('online signals recheck the connection before automatically resuming a fall
 
 test('the dedicated offline page safely handles return URLs and invalid inputs', async () => {
   for (const [target, expected] of [
-    ['/#/items/1', 'https://itemspace.test/#/items/1'],
+    ['/#/items/1', 'https://endterm-project.test/#/items/1'],
     ['https://example.com', '/#/'],
     ['/offline', '/#/'],
-    ['http://[', 'https://itemspace.test/#/'],
+    ['http://[', 'https://endterm-project.test/#/'],
   ]) {
     const { state, elements } = await page('/offline', '?returnTo=' + encodeURIComponent(target))
     state.online = true

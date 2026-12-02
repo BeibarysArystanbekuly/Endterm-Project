@@ -1,6 +1,6 @@
 {
   "hosting": {
-    "target": "task-7",
+    "target": "endterm-project",
     "public": "dist",
     "headers": [
       {

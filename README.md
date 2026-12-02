@@ -1,4 +1,4 @@
-# Itemspace
+# Endterm Project
 
 A React collection manager with reusable item cards, asynchronous CRUD, search,
 category/status/priority filters, sorting, pagination, and seven-field item details.
@@ -20,7 +20,7 @@ npm test
 
 ## PWA installation
 
-`public/manifest.json` defines Itemspace's name, root start URL and scope,
+`public/manifest.json` defines Endterm Project's name, root start URL and scope,
 standalone display, theme/background colors, and 192x192 and 512x512 PNG icons.
 The 512x512 icon also supports maskable display; its artwork stays inside the
 central safe area. `index.html` links the manifest, favicon, and an Apple
@@ -30,13 +30,13 @@ Build and deploy to the existing Firebase Hosting target over HTTPS:
 
 ```sh
 npm run build
-firebase deploy --only hosting:task-7
+firebase deploy --only hosting:endterm-project
 ```
 
 In a supported browser, open the deployed app and use the address-bar install
 control or browser menu's **Install app** option. On iOS, use Safari's Share menu
 and **Add to Home Screen**, enabling **Open as Web App** if offered.
-Installation launches Itemspace in a standalone window. Browser installation
+Installation launches Endterm Project in a standalone window. Browser installation
 promotion depends on browser support and engagement rules.
 
 For local verification, use `npm run dev` or `npm run preview` on localhost
@@ -65,7 +65,7 @@ requests bypass shared runtime caching.
 
 New workers wait instead of taking over immediately. The in-app notification's
 **Update now** button sends `SKIP_WAITING`. Activation deletes only older
-`itemspace-shell-*` caches, claims clients, and reloads controlled tabs once so
+`endterm-project-shell-*` caches, claims clients, and reloads controlled tabs once so
 they load the new HTML and matching chunks. Save unfinished edits before updating.
 Collection localStorage and Firebase authentication storage are preserved.
 If all app tabs close, a waiting worker can activate through the normal browser
@@ -209,7 +209,7 @@ Requests must use `credentials: 'omit'` and contain no authorization, cookie,
 API-key, or auth-token headers. Only successful JSON responses explicitly marked
 `Cache-Control: public` are stored. Private/no-store/no-cache responses, unsafe
 Vary headers, redirects, errors, and HTML SPA fallbacks are rejected. Cached API
-responses include `X-Itemspace-Data-Source: cache` and their saved timestamp.
+responses include `X-Endterm-Project-Data-Source: cache` and their saved timestamp.
 Access errors and missing-record responses invalidate the corresponding copy;
 network failures, timeouts, and server errors can use an unexpired saved copy.
 
