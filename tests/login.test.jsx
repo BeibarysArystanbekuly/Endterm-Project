@@ -40,7 +40,7 @@ async function openLogin(path = '/login', { waitForLogin = true } = {}) {
   if (path === '/login' && waitForLogin) await screen.findByRole('heading', { name: 'Login', exact: true })
 }
 
-function fillCredentials(password = 'example-password') {
+function fillCredentials(password = 'Example-password9!') {
   fireEvent.change(screen.getByLabelText('Email'), { target: { value: member.email } })
   fireEvent.change(screen.getByLabelText('Password', { exact: true }), { target: { value: password } })
 }
@@ -50,7 +50,7 @@ it('signs in with email and password and updates the account navigation', async 
   fillCredentials()
   fireEvent.click(screen.getByRole('button', { name: 'Sign in', exact: true }))
   expect(await screen.findByRole('heading', { name: 'Profile' })).toBeTruthy()
-  expect(firebase.signInWithEmailAndPassword).toHaveBeenCalledWith(firebase.auth, member.email, 'example-password')
+  expect(firebase.signInWithEmailAndPassword).toHaveBeenCalledWith(firebase.auth, member.email, 'Example-password9!')
   expect(screen.getByRole('link', { name: 'Profile', exact: true })).toBeTruthy()
   expect(screen.getByText(member.email)).toBeTruthy()
   expect(screen.getByText(member.uid)).toBeTruthy()
@@ -62,10 +62,10 @@ it('creates an account after matching the password confirmation', async () => {
   fireEvent.click(await screen.findByRole('link', { name: 'New here? Create an account' }))
   await screen.findByRole('form', { name: 'Signup' })
   fillCredentials()
-  fireEvent.change(screen.getByLabelText('Confirm password'), { target: { value: 'example-password' } })
+  fireEvent.change(screen.getByLabelText('Confirm password'), { target: { value: 'Example-password9!' } })
   fireEvent.click(screen.getByRole('button', { name: 'Create account', exact: true }))
   expect(await screen.findByRole('heading', { name: 'Profile' })).toBeTruthy()
-  expect(firebase.createUserWithEmailAndPassword).toHaveBeenCalledWith(firebase.auth, member.email, 'example-password')
+  expect(firebase.createUserWithEmailAndPassword).toHaveBeenCalledWith(firebase.auth, member.email, 'Example-password9!')
 })
 
 it('prevents signup when the passwords do not match', async () => {
@@ -189,7 +189,7 @@ it.each(['/login', '/signup'])('redirects signed-in users from %s to their profi
 it('supports logout from the NavBar on a public page', async () => {
   firebase.onAuthStateChanged.mockImplementation((auth, callback) => { notifyUser = callback; callback(member); return () => {} })
   await openLogin('/about')
-  await screen.findByRole('heading', { name: 'About Endterm Project' })
+  await screen.findByRole('heading', { name: 'About BasketWise' })
   fireEvent.click(screen.getByRole('button', { name: 'Logout' }))
   await screen.findByRole('heading', { name: 'Login' })
   expect(firebase.signOut).toHaveBeenCalledTimes(1)
@@ -197,11 +197,14 @@ it('supports logout from the NavBar on a public page', async () => {
 })
 
 it.each([
-  ['', 'example-password', 'example-password', 'Enter a valid email address.'],
-  ['invalid-email', 'example-password', 'example-password', 'Enter a valid email address.'],
+  ['', 'Example-password9!', 'Example-password9!', 'Enter a valid email address.'],
+  ['invalid-email', 'Example-password9!', 'Example-password9!', 'Enter a valid email address.'],
   ['member@example.com', '', '', 'Enter your password.'],
-  ['member@example.com', 'short', 'short', 'Use at least 6 characters for your password.'],
-  ['member@example.com', 'example-password', '', 'Passwords do not match.'],
+  ['member@example.com', 'NoDigits!', 'NoDigits!', 'Use at least 8 characters, one number, and one special character.'],
+  ['member@example.com', 'NoSpecial123', 'NoSpecial123', 'Use at least 8 characters, one number, and one special character.'],
+  ['member@example.com', '12345678 ', '12345678 ', 'Use at least 8 characters, one number, and one special character.'],
+  ['member@example.com', 'short', 'short', 'Use at least 8 characters, one number, and one special character.'],
+  ['member@example.com', 'Example-password9!', '', 'Passwords do not match.'],
 ])('validates signup fields before calling Firebase (%s, %s)', async (email, password, confirmation, message) => {
   await openLogin('/signup')
   await screen.findByRole('form', { name: 'Signup' })

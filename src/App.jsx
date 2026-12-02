@@ -44,10 +44,10 @@ export default function App() {
           <Route path="new" element={<ItemDetailsPage />} />
           <Route path=":id" element={<ItemDetailsPage />} />
         </Route>
-        <Route path="dashboard" element={<DashboardPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="signup" element={<SignupPage />} />
         <Route element={<ProtectedRoute />}>
+          <Route path="dashboard" element={<DashboardPage />} />
           <Route path="baskets/:id/compare" element={<CompareBasketPage key={location.pathname} />} />
           <Route path="shopping-plans/:id" element={<ShoppingPlanPage key={location.pathname} />} />
           <Route path="purchases" element={<PurchaseHistoryPage />} />

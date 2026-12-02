@@ -114,7 +114,7 @@ it('shows offline recovery for an uncached detail while keeping the saved list a
   await screen.findByRole('heading', { name: 'You’re offline.' })
   expect(screen.getByText(/Showing cached data/)).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Retry Connection' }))
-  await screen.findByText(/Still unable to reach Endterm Project/)
+  await screen.findByText(/Still unable to reach BasketWise/)
   expect(screen.getByRole('link', { name: /^Saved item A saved detail/ })).toBeTruthy()
 })
 

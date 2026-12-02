@@ -26,7 +26,7 @@ it('shows a waiting update, activates only on click, and permits retry after a t
   expect(screen.queryByRole('button')).toBeNull()
   await act(() => pwa.registerServiceWorker())
   expect(workers.register).toHaveBeenCalledWith('/sw.js', { scope: '/', updateViaCache: 'none' })
-  expect(screen.getByText(/new version of Endterm Project/)).toBeTruthy()
+  expect(screen.getByText(/new version of BasketWise/)).toBeTruthy()
   expect(waiting.postMessage).not.toHaveBeenCalled()
   fireEvent.click(screen.getByRole('button', { name: 'Update now' }))
   expect(waiting.postMessage).toHaveBeenCalledWith({ type: 'SKIP_WAITING' })

@@ -2,172 +2,120 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { HashRouter } from 'react-router'
 import App from '../src/App.jsx'
-import AuthTestProvider from './helpers/AuthTestProvider.jsx'
-import { API_CONFIG } from '../src/api/settings.js'
-import * as service from '../src/services/service.js'
+import { AuthContext } from '../src/context/AuthContext.js'
+import { shoppingDashboard, dashboardSelection } from '../src/services/shoppingDashboard.js'
+import { listBaskets } from '../src/services/baskets.js'
+import { listPurchases } from '../src/services/shopping.js'
 
-vi.mock('../src/api/settings.js', () => ({
-  DATA_KEY: 'test-dashboard-items',
-  API_CONFIG: { minDelay: 0, maxDelay: 0, errorChance: 0 },
-}))
-
-const records = [
-  { id: 1, name: 'Alpha', category: 'Operations', status: 'Completed', priority: 'High' },
-  { id: 2, name: 'Bravo', category: 'Operations', status: 'In progress', priority: 'Urgent' },
-  { id: 3, name: 'Charlie', category: 'Operations', status: 'Planned', priority: 'Normal' },
-  { id: 4, name: 'Delta', category: 'Operations', status: 'Completed', priority: 'Low' },
-  { id: 5, name: 'Echo', category: 'Support', status: 'In progress', priority: 'High' },
-  { id: 6, name: 'Foxtrot', category: 'Support', status: 'On hold', priority: 'Normal' },
-  { id: 7, name: 'Golf', category: 'Research', status: 'Planned', priority: 'Low' },
-  { id: 8, name: 'Hotel', category: 'Research', status: 'Completed', priority: 'Normal' },
-  { id: 9, name: 'India', category: 'Operations', status: 'Planned', priority: 'High' },
-  { id: 10, name: 'Juliet', category: 'Support', status: 'Completed', priority: 'Urgent' },
-  { id: 11, name: 'Kilo' },
-  { id: 12, name: 'Lima', category: 'Operations', status: 'In progress', priority: 'High' },
-].map((item) => ({ description: 'Collection record', ...item }))
-
-function renderDashboard(path = '/dashboard') {
-  window.history.replaceState(null, '', `/#${path}`)
-  return render(<AuthTestProvider><HashRouter><App /></HashRouter></AuthTestProvider>)
+vi.mock('../src/services/baskets.js', () => ({ listBaskets: vi.fn(), basketError: (error) => error.message }))
+vi.mock('../src/services/shopping.js', () => ({ listPurchases: vi.fn(), getPurchase: vi.fn(), getShoppingPlan: vi.fn() }))
+const now = new Date()
+const isoDay = (offset) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + offset)).toISOString()
+const line = (storeId, category, amountMinor, quantity) => ({ storeId, storeName: storeId.toUpperCase(), category, lineTotalMinor: amountMinor, quantity })
+function purchase(id, offset, lines, travelMinor, savingsMinor) {
+  return { id, purchasedAt: { toDate: () => new Date(isoDay(offset)) }, snapshot: { basketName: `Trip ${id}`, storeIds: [...new Set(lines.map((item) => item.storeId))], storeNames: [...new Set(lines.map((item) => item.storeName))], lines, travelMinor, totalMinor: lines.reduce((sum, item) => sum + item.lineTotalMinor, 0) + travelMinor, savingsMinor } }
 }
-function metric(label, value) {
-  expect(within(screen.getByRole('group', { name: label, exact: true })).getByText(String(value), { exact: true })).toBeTruthy()
-}
-const filter = (field) => screen.getByRole('combobox', { name: `Filter by ${field}` })
+const purchases = [
+  purchase('recent', 0, [line('a', 'Dairy', 10001, 2), line('b', 'Snacks', 20002, 3)], 1500, 200),
+  purchase('week-boundary', -6, [line('a', 'Dairy', 4000, 1)], 500, -100),
+  purchase('old', -30, [line('b', 'Snacks', 6000, 2)], 0, null),
+]
+const baskets = [{ status: 'draft' }, { status: 'purchased' }, {}]
+const all = { period: 'all', store: '' }
+const summary = (selection = all, records = purchases) => shoppingDashboard(baskets, records, selection, now)
+function tree(uid = 'member') { return <AuthContext.Provider value={{ user: uid ? { uid, email: `${uid}@example.com` } : null, initializing: false, clearError() {} }}><HashRouter><App /></HashRouter></AuthContext.Provider> }
+function open(path = '/dashboard', uid = 'member') { window.history.replaceState(null, '', `/#${path}`); return render(tree(uid)) }
+function metric(label) { return within(screen.getByRole('group', { name: label, exact: true })).getAllByRole('definition')[0].textContent }
 
-beforeEach(() => {
-  service.invalidateItemsCache()
-  Object.assign(API_CONFIG, { minDelay: 0, maxDelay: 0, errorChance: 0 })
-  localStorage.setItem('test-dashboard-items', JSON.stringify(records))
+beforeEach(() => { vi.resetAllMocks(); listBaskets.mockResolvedValue(baskets); listPurchases.mockResolvedValue(purchases) })
+afterEach(cleanup)
+
+it('aggregates all purchase snapshots with integer money and separate travel', () => {
+  const result = summary()
+  expect(result.statistics).toEqual({ trips: 3, totalMinor: 42003, travelMinor: 2000, packages: 8, savingsMinor: 100, baselineCount: 2, draftBaskets: 2 })
+  expect(result.byStore.map((store) => [store.id, store.amountMinor, store.packages])).toEqual([['b', 26002, 5], ['a', 14001, 3]])
+  expect(result.byCategory.map((category) => [category.name, category.amountMinor])).toEqual([['Snacks', 26002], ['Dairy', 14001]])
+  expect(result.byStore.reduce((sum, store) => sum + store.amountMinor, 0)).toBe(result.statistics.totalMinor - result.statistics.travelMinor)
 })
-afterEach(() => { cleanup(); vi.restoreAllMocks() })
-
-it('aggregates the complete collection and both breakdowns independently of preview pagination', async () => {
-  const result = await service.getDashboard('?page=3&limit=1')
-  expect(result.statistics).toEqual({ total: 12, completed: 4, inProgress: 3, highPriority: 6, completionRate: 33 })
-  expect(result.items.map((item) => item.name)).toEqual(['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo'])
-  expect(result.breakdowns.category).toEqual([
-    { name: 'Operations', count: 6 }, { name: 'Support', count: 3 }, { name: 'Research', count: 2 }, { name: 'General', count: 1 },
-  ])
-  expect(result.breakdowns.status).toEqual([
-    { name: 'Completed', count: 4 }, { name: 'Planned', count: 4 }, { name: 'In progress', count: 3 }, { name: 'On hold', count: 1 },
-  ])
-  renderDashboard()
-  await waitFor(() => metric('Total items', 12))
-  metric('Completed', 4)
-  metric('In progress', 3)
-  metric('High or urgent priority', 6)
-  metric('Completion rate', '33%')
-  const categories = within(screen.getByRole('region', { name: 'By category' }))
-  expect(categories.getByRole('link', { name: 'Operations 6 (50%)' })).toBeTruthy()
-  const statuses = within(screen.getByRole('region', { name: 'By status' }))
-  expect(statuses.getByRole('link', { name: 'Completed 4 (33%)' })).toBeTruthy()
-  expect(within(screen.getByRole('region', { name: 'From your collection' })).getAllByRole('link')).toHaveLength(6)
+it('uses inclusive UTC calendar dates and excludes future or invalid timestamps', () => {
+  const extra = [purchase('future', 1, [], 10, null), { ...purchases[0], purchasedAt: null }]
+  const result = summary({ ...all, period: '7' }, [...purchases, ...extra])
+  expect(result.records.map((record) => record.id)).toEqual(['recent', 'week-boundary'])
+  expect(result.statistics.totalMinor).toBe(36003)
+  expect(result.statistics.draftBaskets).toBe(2)
 })
-
-it('updates all statistics for combined URL filters and retains them on refresh and history navigation', async () => {
-  const app = renderDashboard('/dashboard?category=Operations')
-  await waitFor(() => metric('Total items', 6))
-  metric('Completed', 2)
-  metric('In progress', 2)
-  metric('High or urgent priority', 4)
-  fireEvent.change(filter('priority'), { target: { value: 'High' } })
-  await waitFor(() => metric('Total items', 3))
-  metric('Completed', 1)
-  metric('In progress', 1)
-  metric('High or urgent priority', 3)
-  fireEvent.change(filter('status'), { target: { value: 'Completed' } })
-  await waitFor(() => metric('Total items', 1))
-  metric('Completion rate', '100%')
-  await act(async () => { window.history.back() })
-  await waitFor(() => metric('Total items', 3))
-  expect(filter('status').value).toBe('')
-  await act(async () => { window.history.forward() })
-  await waitFor(() => metric('Total items', 1))
-  app.unmount()
-  render(<AuthTestProvider><HashRouter><App /></HashRouter></AuthTestProvider>)
-  await waitFor(() => metric('Total items', 1))
-  expect(filter('category').value).toBe('Operations')
-  expect(filter('priority').value).toBe('High')
-  expect(filter('status').value).toBe('Completed')
+it('filters whole trips visiting a store without losing other store costs', () => {
+  const result = summary({ period: '7', store: 'b' })
+  expect(result.statistics.trips).toBe(1)
+  expect(result.statistics.totalMinor).toBe(31503)
+  expect(result.byStore.map((store) => store.id)).toEqual(['b', 'a'])
+  expect(result.stores).toEqual([{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }])
 })
-
-it('links breakdowns to matching items and preserves the dashboard selection', async () => {
-  renderDashboard('/dashboard?priority=High')
-  await waitFor(() => metric('Total items', 4))
-  fireEvent.click(within(screen.getByRole('region', { name: 'By category' })).getByRole('link', { name: /^Operations/ }))
-  await screen.findByRole('link', { name: /^Alpha Collection record/ })
-  expect(screen.getAllByRole('article')).toHaveLength(3)
-  expect(filter('category').value).toBe('Operations')
-  expect(filter('priority').value).toBe('High')
-  await act(async () => { window.history.back() })
-  await waitFor(() => metric('Total items', 4))
-  fireEvent.click(within(screen.getByRole('region', { name: 'By status' })).getByRole('link', { name: /^Completed/ }))
-  await screen.findByRole('link', { name: /^Alpha Collection record/ })
-  expect(screen.getAllByRole('article')).toHaveLength(1)
-  expect(filter('status').value).toBe('Completed')
-  expect(filter('priority').value).toBe('High')
+it('distinguishes zero savings from an unavailable baseline and handles empty selections', () => {
+  expect(summary(all, [purchase('zero', 0, [], 0, 0)]).statistics.savingsMinor).toBe(0)
+  expect(summary(all, [purchases[2]]).statistics.savingsMinor).toBeNull()
+  expect(summary({ ...all, store: 'unknown' }).statistics).toMatchObject({ trips: 0, totalMinor: 0, packages: 0, savingsMinor: null })
+  expect(dashboardSelection(new URLSearchParams('period=garbage&store=a'))).toEqual({ period: 'all', store: 'a' })
 })
-
-it('refreshes statistics after API changes and links the preview to item details', async () => {
-  renderDashboard()
-  await waitFor(() => metric('Completed', 4))
-  await act(async () => { await service.updateItem(2, { status: 'Completed' }) })
-  fireEvent.click(screen.getByRole('button', { name: /Refresh statistics/ }))
-  await waitFor(() => metric('Completed', 5))
-  metric('Completion rate', '42%')
-  metric('In progress', 2)
-  fireEvent.click(screen.getByRole('link', { name: 'Alpha Completed →' }))
-  await screen.findByDisplayValue('Alpha')
-  expect(window.location.hash).toBe('#/items/1')
+it('renders six calculated statistics and two linked breakdowns', async () => {
+  open()
+  await screen.findByRole('heading', { name: 'Shopping dashboard' })
+  await waitFor(() => expect(screen.getAllByRole('group')).toHaveLength(6))
+  expect(metric('Recorded trips')).toBe('3')
+  expect(metric('Packages purchased')).toBe('8')
+  expect(metric('Current draft baskets')).toBe('2')
+  const category = within(screen.getByRole('region', { name: 'Product cost by category' }))
+  expect(category.getByRole('link', { name: /^Snacks/ }).getAttribute('href')).toContain('/products?category=Snacks')
+  expect(screen.getByRole('link', { name: /^Trip recent/ }).getAttribute('href')).toBe('#/purchases/recent')
 })
-
-it('shows zero-safe statistics and recovery links for empty selections and collections', async () => {
-  renderDashboard('/dashboard?category=Equipment')
-  await screen.findByRole('heading', { name: 'No matching items' })
-  metric('Total items', 0)
-  metric('Completed', 0)
-  metric('In progress', 0)
-  metric('High or urgent priority', 0)
-  metric('Completion rate', '0%')
-  expect(screen.getAllByText('No items in this selection.')).toHaveLength(2)
-  fireEvent.click(screen.getByRole('button', { name: 'Show all items' }))
-  await waitFor(() => metric('Total items', 12))
-  expect(filter('category').value).toBe('')
-  localStorage.setItem('test-dashboard-items', '[]')
-  fireEvent.click(screen.getByRole('button', { name: /Refresh statistics/ }))
-  await screen.findByRole('heading', { name: 'Your collection is ready for its first item' })
-  metric('Completion rate', '0%')
-  expect(screen.getByRole('link', { name: 'Create an item' })).toBeTruthy()
+it('keeps URL filters through refresh, Back and Forward without refetching private data', async () => {
+  const view = open('/dashboard?period=7')
+  await waitFor(() => expect(metric('Recorded trips')).toBe('2'))
+  fireEvent.change(screen.getByLabelText('Trips visiting store'), { target: { value: 'b' } })
+  await waitFor(() => expect(metric('Recorded trips')).toBe('1'))
+  expect(window.location.hash).toBe('#/dashboard?period=7&store=b')
+  expect(listPurchases).toHaveBeenCalledTimes(1)
+  await act(async () => window.history.back())
+  await waitFor(() => expect(metric('Recorded trips')).toBe('2'))
+  await act(async () => window.history.forward())
+  await waitFor(() => expect(metric('Recorded trips')).toBe('1'))
+  view.unmount(); render(tree())
+  await waitFor(() => expect(metric('Recorded trips')).toBe('1'))
+  expect(screen.getByLabelText('Purchase period').value).toBe('7')
+  expect(screen.getByLabelText('Trips visiting store').value).toBe('b')
 })
-
-it('handles loading and API errors and retries the same dashboard selection', async () => {
-  Object.assign(API_CONFIG, { minDelay: 50, maxDelay: 50, errorChance: 1 })
-  renderDashboard('/dashboard?category=Support')
-  await screen.findByText('Loading your dashboard…')
+it('refreshes current data and recovers from private API failures without showing zero statistics', async () => {
+  listPurchases.mockRejectedValueOnce(new Error('Reconnect to load history'))
+  open()
   await screen.findByRole('alert')
-  expect(screen.queryByRole('group', { name: 'Total items' })).toBeNull()
-  Object.assign(API_CONFIG, { minDelay: 0, maxDelay: 0, errorChance: 0 })
+  expect(screen.queryByRole('group', { name: 'Recorded trips' })).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
-  await waitFor(() => metric('Total items', 3))
-  expect(filter('category').value).toBe('Support')
+  await waitFor(() => expect(metric('Recorded trips')).toBe('3'))
+  listPurchases.mockResolvedValue([purchases[0]])
+  fireEvent.click(screen.getByRole('button', { name: 'Refresh statistics' }))
+  await waitFor(() => expect(metric('Recorded trips')).toBe('1'))
 })
-
-it.each(['success', 'error'])('ignores a stale dashboard %s when filters change', async (kind) => {
-  const previousData = await service.getDashboard('?category=Operations')
-  const nextData = await service.getDashboard('?category=Support')
-  let resolve, reject
-  const pending = new Promise((yes, no) => { resolve = yes; reject = no })
-  vi.spyOn(service, 'getDashboard').mockReturnValueOnce(pending).mockResolvedValue(nextData)
-  renderDashboard('/dashboard?category=Operations')
-  await screen.findByText('Loading your dashboard…')
-  fireEvent.change(filter('category'), { target: { value: 'Support' } })
-  await waitFor(() => metric('Total items', 3))
-  await act(async () => {
-    if (kind === 'success') resolve(previousData)
-    else reject(new Error('Old request failed'))
-  })
-  metric('Total items', 3)
-  expect(screen.queryByRole('alert')).toBeNull()
-  expect(filter('category').value).toBe('Support')
+it('shows empty results with a shopping workflow link', async () => {
+  listPurchases.mockResolvedValue([])
+  open()
+  await screen.findByRole('heading', { name: 'No purchases in this selection' })
+  expect(metric('Recorded trips')).toBe('0')
+  expect(screen.getByRole('link', { name: 'Open my baskets' }).getAttribute('href')).toBe('#/baskets')
+})
+it('redirects guests and removes private statistics on logout', async () => {
+  const view = open()
+  await waitFor(() => expect(metric('Recorded trips')).toBe('3'))
+  view.rerender(tree(null))
+  await screen.findByRole('heading', { name: 'Login', exact: true })
+  expect(screen.queryByRole('group', { name: 'Recorded trips' })).toBeNull()
+})
+it('hides the previous dashboard during account changes and ignores late history', async () => {
+  let finish
+  listPurchases.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve })).mockResolvedValueOnce([])
+  const view = open()
+  await screen.findByText('Loading shopping statistics…')
+  view.rerender(tree('second'))
+  await screen.findByRole('heading', { name: 'No purchases in this selection' })
+  await act(async () => finish(purchases))
+  expect(metric('Recorded trips')).toBe('0')
 })

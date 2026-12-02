@@ -439,3 +439,37 @@ Explicit manual checks use disposable records and remove them afterward:
   `BASKETWISE_TEST_ORIGIN` to test a local preview against deployed Firebase.
 - `firebase emulators:exec --config firebase.emulators.json --only auth,firestore --project demo-basketwise-task3 "node tests/emulator-shopping.mjs"`:
   isolated transaction and simultaneous-confirmation verification.
+
+## BasketWise dashboard and application identity
+
+`/#/dashboard` is authenticated and uses the current owner's complete Firestore
+purchase history and baskets. Six calculated statistics show recorded trips,
+total quoted cost including travel, packages, travel cost, net savings against
+available single-store baselines, and current draft baskets. Net savings can be
+negative; trips without a complete baseline are excluded from this metric. Draft
+basket count is current and independent of the purchase filters.
+
+The store and category breakdowns sum product costs only. Purchase-period filters
+use inclusive UTC calendar days; the store filter selects whole trips visiting
+the chosen store. It includes the full product and travel cost of those trips.
+`period=7|30|90` and `store=<id>` are URL parameters preserved through refresh and
+browser history. Store breakdowns filter the dashboard; category breakdowns open
+matching products; recent purchases link to their immutable records. Calculations
+are in `src/services/shoppingDashboard.js` and fetching/state is in
+`src/hooks/useShoppingDashboard.js`. No private dashboard data is cached offline.
+
+Home, About, navigation, login, profile links, offline recovery, app metadata and
+icons now describe BasketWise. The GitHub repository and Firebase hosting target
+retain their Endterm Project identifiers. The earlier generic `/items` and
+`/catalog` demos remain accessible by direct URL for compatibility with existing
+browser-local data, but are absent from the main navigation.
+
+Signup validates email, matching confirmation and a password with at least eight
+characters, one ASCII digit and one non-whitespace special character. Login keeps
+working for existing accounts. This is application form validation; Firebase
+Authentication handles credentials and sessions.
+
+`npm test` includes money aggregation, period boundaries, whole-trip filtering,
+zero/missing baselines, URL refresh/history, error recovery and account isolation.
+`node tests/live-shopping-ui.mjs` also verifies signup validation, exact dashboard
+totals against a real saved purchase, category links, mobile layout and logout.

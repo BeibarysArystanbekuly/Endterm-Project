@@ -5,11 +5,12 @@ import { fileURLToPath } from 'node:url'
 import { randomUUID } from 'node:crypto'
 import { initializeApp, deleteApp } from 'firebase/app'
 import { getAuth, signInWithEmailAndPassword, deleteUser } from 'firebase/auth'
-import { collection, getDocs, deleteDoc, getFirestore } from 'firebase/firestore/lite'
+import { collection, getDocs, deleteDoc, getFirestore, setLogLevel } from 'firebase/firestore/lite'
 import { chromium, expect } from '@playwright/test'
 import * as baskets from '../src/services/baskets.js'
 import * as shopping from '../src/services/shopping.js'
 
+setLogLevel('silent')
 const origin = process.env.BASKETWISE_TEST_ORIGIN || 'https://endterm-project-c0b1a.web.app'
 const env = Object.fromEntries((await readFile(new URL('../.env.local', import.meta.url), 'utf8')).split(/\r?\n/).filter((line) => line.includes('=')).map((line) => {
   const index = line.indexOf('=')
@@ -28,6 +29,10 @@ try {
   page.on('requestfailed', (request) => { if (new URL(request.url()).hostname === 'firestore.googleapis.com') console.warn('Firestore request failed:', request.failure()?.errorText) })
   await page.goto(origin + '/#/signup', { waitUntil: 'domcontentloaded' })
   await page.getByLabel('Email', { exact: true }).fill(email)
+  await page.getByLabel('Password', { exact: true }).fill('weak123')
+  await page.getByLabel('Confirm password', { exact: true }).fill('weak123')
+  await page.getByRole('button', { name: 'Create account', exact: true }).click()
+  await expect(page.getByRole('alert')).toHaveText('Use at least 8 characters, one number, and one special character.')
   await page.getByLabel('Password', { exact: true }).fill(password)
   await page.getByLabel('Confirm password', { exact: true }).fill(password)
   await page.getByRole('button', { name: 'Create account', exact: true }).click()
@@ -66,6 +71,28 @@ try {
   await page.reload({ waitUntil: 'domcontentloaded' })
   await expect(page.locator('.shopping-quote .shopping-lines li')).toHaveCount(2)
   console.log('Browser comparison, travel settings, saved-plan refresh and purchase confirmation passed.')
+  await page.goto(origin + '/#/dashboard?period=7', { waitUntil: 'domcontentloaded' })
+  await expect(page.getByRole('heading', { name: 'Shopping dashboard', exact: true })).toBeVisible({ timeout: 45000 })
+  await expect(page.getByRole('group', { name: 'Recorded trips', exact: true }).locator('.statistic-value')).toHaveText('1', { timeout: 45000 })
+  await expect(page.getByRole('group', { name: 'Packages purchased', exact: true }).locator('.statistic-value')).toHaveText('3')
+  await expect(page.getByRole('group', { name: 'Current draft baskets', exact: true }).locator('.statistic-value')).toHaveText('0')
+  await expect(page.locator('.dashboard-statistics .statistic-value')).toHaveCount(6)
+  const costText = await page.getByRole('group', { name: 'Total recorded cost', exact: true }).locator('.statistic-value').textContent()
+  assert.equal(costText.replace(/\s/g, ' '), 'KZT ' + (saved.totalMinor / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))
+  await page.getByLabel('Trips visiting store', { exact: true }).selectOption(saved.storeIds[0])
+  const dashboardUrl = page.url()
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await expect(page.getByLabel('Trips visiting store', { exact: true })).toHaveValue(saved.storeIds[0], { timeout: 45000 })
+  await expect(page.getByRole('group', { name: 'Recorded trips', exact: true }).locator('.statistic-value')).toHaveText('1', { timeout: 45000 })
+  await fit(page)
+  await page.screenshot({ path: fileURLToPath(new URL('../test-results/shopping-dashboard-desktop.png', import.meta.url)), fullPage: true })
+  await page.getByRole('region', { name: 'Product cost by category', exact: true }).getByRole('link').first().click()
+  await expect(page.getByRole('heading', { name: 'Know what goes in your basket.', exact: true })).toBeVisible({ timeout: 45000 })
+  assert.ok(page.url().includes('category='))
+  await page.goBack()
+  await expect(page.getByLabel('Trips visiting store', { exact: true })).toHaveValue(saved.storeIds[0], { timeout: 45000 })
+  console.log('Dashboard totals match the saved purchase; filters, refresh and category navigation passed.')
+
   const mobileContext = await browser.newContext({ viewport: { width: 320, height: 568 } })
   const mobile = await mobileContext.newPage()
   await mobile.goto(purchaseUrl, { waitUntil: 'domcontentloaded' })
@@ -76,6 +103,10 @@ try {
   await expect(mobile.getByText('Purchase recorded', { exact: true })).toBeVisible({ timeout: 45000 })
   await fit(mobile)
   await mobile.screenshot({ path: fileURLToPath(new URL('../test-results/shopping-purchase-mobile.png', import.meta.url)) })
+  await mobile.goto(dashboardUrl, { waitUntil: 'domcontentloaded' })
+  await expect(mobile.getByRole('group', { name: 'Recorded trips', exact: true }).locator('.statistic-value')).toHaveText('1', { timeout: 45000 })
+  await fit(mobile)
+  await mobile.screenshot({ path: fileURLToPath(new URL('../test-results/shopping-dashboard-mobile.png', import.meta.url)), fullPage: true })
   await mobileContext.close()
   await page.goto(basketUrl, { waitUntil: 'domcontentloaded' })
   await expect(page.getByRole('button', { name: 'Edit basket details', exact: true })).toBeDisabled({ timeout: 45000 })
@@ -87,7 +118,12 @@ try {
   await expect(page.locator('.basket-card')).toHaveCount(1)
   await page.locator('.basket-card').click()
   await expect(page.getByText('Purchase recorded', { exact: true })).toBeVisible({ timeout: 45000 })
+  await page.goto(origin + '/#/dashboard', { waitUntil: 'domcontentloaded' })
+  await expect(page.getByRole('group', { name: 'Recorded trips', exact: true }).locator('.statistic-value')).toHaveText('1', { timeout: 45000 })
   await fit(page)
+  await page.getByRole('button', { name: 'Logout', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Login', exact: true })).toBeVisible({ timeout: 45000 })
+  await expect(page.locator('.dashboard-statistics')).toHaveCount(0)
   console.log('Fresh mobile login, purchased-basket locking and history after basket deletion passed.')
 } finally {
   await browser.close()

@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#345942" />
-    <title>Offline — Endterm Project</title>
+    <title>Offline — BasketWise</title>
     <style>
       * { box-sizing: border-box; }
       body { margin: 0; min-height: 100vh; padding: 24px; display: grid; place-items: center; font: 16px/1.7 'Segoe UI', sans-serif; color: #26332e; background: #f7f8f5; }
@@ -23,17 +23,17 @@
   </head>
   <body>
     <main>
-      <p class="brand">Endterm Project / Your collection</p>
+      <p class="brand">BasketWise / Your shopping planner</p>
       <p id="connection" role="status" aria-live="polite">Checking connection…</p>
       <h1>You’re offline.</h1>
       <p>We couldn’t open the page you requested. It may not be saved on this device yet.</p>
-      <p>Your saved pages and previously fetched collection data are still available. Reconnect to load anything that hasn’t been saved.</p>
+      <p>Your saved pages and the public product catalog are still available. Reconnect to load anything that hasn’t been saved.</p>
       <div class="actions">
         <button id="retry" type="button">Retry Connection</button>
-        <a href="/#/items">Open saved collection</a>
+        <a href="/#/products">Open saved products</a>
       </div>
       <p id="feedback" role="status" aria-live="polite"></p>
-      <noscript><p>JavaScript is needed to retry automatically. Reconnect, then reload this page or open the saved collection link.</p></noscript>
+      <noscript><p>JavaScript is needed to retry automatically. Reconnect, then reload this page or open the saved products link.</p></noscript>
     </main>
     <script>
       const button = document.getElementById('retry')
@@ -56,7 +56,7 @@
         if (pending) return
         pending = true
         button.disabled = true
-        feedback.textContent = 'Checking the connection to Endterm Project…'
+        feedback.textContent = 'Checking the connection to BasketWise…'
         const controller = new AbortController()
         const timeout = setTimeout(() => controller.abort(), 5000)
         let online = false
@@ -66,7 +66,7 @@
           online = body && body.app === 'endterm-project' && body.status === 'ok'
         } catch { /* Keep the recovery page usable without a network. */ }
         finally { clearTimeout(timeout); pending = false; button.disabled = false }
-        indicator.textContent = online ? 'Online — connection restored' : 'Offline — Endterm Project is unreachable'
+        indicator.textContent = online ? 'Online — connection restored' : 'Offline — BasketWise is unreachable'
         feedback.textContent = online ? 'Connection restored. You can return to your workspace.' : 'Still unable to connect. Keep using saved pages, or try again shortly.'
         if (online && (manual || (wasOffline && !dedicated))) resume()
         wasOffline = !online

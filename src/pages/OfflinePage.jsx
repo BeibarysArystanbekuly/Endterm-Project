@@ -10,11 +10,11 @@ export default function OfflinePage({ navigationFailed = false, onRetry }) {
 
   async function retry() {
     setChecking(true)
-    setMessage('Checking the connection to Endterm Project…')
+    setMessage('Checking the connection to BasketWise…')
     const online = await checkConnection()
     setChecking(false)
     if (!online) {
-      setMessage('Still unable to reach Endterm Project. You can keep using saved pages and try again shortly.')
+      setMessage('Still unable to reach BasketWise. You can keep using saved pages and try again shortly.')
       return
     }
     if (onRetry) onRetry()
@@ -31,10 +31,10 @@ export default function OfflinePage({ navigationFailed = false, onRetry }) {
       <p className="eyebrow">Your workspace, on pause</p>
       <h1 id="offline-title">{navigationFailed ? 'This page couldn’t load.' : 'You’re offline.'}</h1>
       <p>We can’t reach the page or data you requested. It may not be saved on this device yet.</p>
-      <p>Your saved pages and previously fetched collection data remain available while offline. Signing in and checking for updates need a connection.</p>
+      <p>Your saved pages and the public product catalog remain available while offline. Signing in, private shopping records, and the dashboard need a connection.</p>
       <div className="form-actions">
         <button type="button" className="primary" onClick={retry} disabled={checking}>{checking ? 'Checking…' : 'Retry Connection'}</button>
-        <Link className="button" to="/items">Open saved collection</Link>
+        <Link className="button" to="/products">Open saved products</Link>
       </div>
       <p className="offline-feedback" role="status" aria-live="polite">{message}</p>
     </section>

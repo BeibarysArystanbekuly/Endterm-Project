@@ -2,23 +2,10 @@ import { Link } from 'react-router'
 import '../styles/pages.css'
 
 export default function AboutPage() {
-  return (
-    <>
-      <div className="page-heading"><div><p className="eyebrow">A workspace for the details</p><h1>About Endterm Project</h1><p className="intro">A simple way to organize your collection and keep work moving.</p></div></div>
-      <section className="panel content-panel about-project" aria-labelledby="about-project-title">
-        <h2 id="about-project-title">Make room for what matters.</h2>
-        <p>Endterm Project is a collection management project built to give everyday items a little more structure. It brings descriptions, ownership, priorities, and progress together in one workspace.</p>
-        <div className="about-features">
-          <article><span className="feature-number" aria-hidden="true">01</span><h3>Find your focus</h3><p>Search names and descriptions, sort your collection, and browse at your own pace.</p></article>
-          <article><span className="feature-number" aria-hidden="true">02</span><h3>Keep the details</h3><p>Give each item a category, priority, owner, and due date so its next step is clear.</p></article>
-          <article><span className="feature-number" aria-hidden="true">03</span><h3>Follow your progress</h3><p>Update an item’s status, mark it complete, or open your dashboard for a quick overview.</p></article>
-        </div>
-        <div className="about-storage">
-          <h2>Saved in this browser</h2>
-          <p>This demo saves your collection locally in this browser. Changes are available when you return on the same browser; they are not synced between devices. Requests can take a moment, and you can retry if one fails.</p>
-        </div>
-        <Link className="button primary" to="/items">Explore your collection</Link>
-      </section>
-    </>
-  )
+  return <><div className="page-heading"><div><p className="eyebrow">Know your whole basket</p><h1>About BasketWise</h1><p className="intro">A supermarket basket planner that compares the cost of the complete trip.</p></div></div>
+    <section className="panel content-panel about-project"><h2>Cheaper products can mean a more expensive trip.</h2><p>BasketWise compares complete single-store baskets and split-store plans, adding the travel cost you enter once for each store visited. It shows budget differences and savings against the cheapest complete single-store trip.</p>
+      <div className="about-features"><article><h3>Product information</h3><p>Our starting catalog contains 100 products from Open Food Facts. Barcode imports are available online and saved on the device where you import them.</p></article><article><h3>Price transparency</h3><p>The three seeded stores and their KZT prices are fictional examples. They demonstrate the comparison workflow and do not claim to be current supermarket offers. Products without usable prices cannot form a complete shopping plan.</p></article><article><h3>Your shopping records</h3><p>Sign in to create private baskets, save price snapshots, and record purchases. Purchase history keeps the original quote even if you remove its basket. Recording a purchase does not make a payment.</p></article></div>
+      <div className="about-storage"><h2>Online and offline</h2><p>Private baskets, plans, history, and dashboard require an internet connection and are stored for your authenticated account in Firebase. They remain available after you sign out and sign in again.</p><p>The installed app and public product catalog work offline after caching. Product imports and sign-in need a connection. Imported catalog records are device-local.</p><p>Product data: <a href="https://world.openfoodfacts.org/terms-of-use" target="_blank" rel="noreferrer">Open Food Facts (ODbL); images (CC BY-SA)</a>. Each product links to its original source.</p></div>
+      <Link className="button primary" to="/products">Explore products</Link>
+    </section></>
 }

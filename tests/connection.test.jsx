@@ -20,7 +20,7 @@ it('detects an unreachable server when navigator reports online and restores con
   const { default: Indicator } = await import('../src/components/ConnectionIndicator.jsx')
   render(<MemoryRouter><Indicator /></MemoryRouter>)
   await screen.findByRole('button', { name: 'Retry Connection' })
-  expect(screen.getByText(/Endterm Project is unreachable/)).toBeTruthy()
+  expect(screen.getByText(/BasketWise is unreachable/)).toBeTruthy()
   const [url, options] = fetcher.mock.calls[0]
   expect(url.pathname).toBe('/connection-check.json')
   expect(options).toMatchObject({ cache: 'no-store', credentials: 'omit' })

@@ -61,7 +61,7 @@ test('browser reports a valid installable manifest', async ({ playwright }, test
     const cdp = await context.newCDPSession(page)
     const manifest = await cdp.send('Page.getAppManifest')
     expect(manifest.errors).toEqual([])
-    expect(JSON.parse(manifest.data)).toMatchObject({ display: 'standalone', short_name: 'Endterm Project' })
+    expect(JSON.parse(manifest.data)).toMatchObject({ display: 'standalone', short_name: 'BasketWise' })
     await expect.poll(async () => (await cdp.send('Page.getInstallabilityErrors')).installabilityErrors).toEqual([])
   } finally { await context.close(); await fixture.close() }
 })

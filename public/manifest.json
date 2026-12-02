@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Endterm Project",
-  "short_name": "Endterm Project",
-  "description": "Organize, find, and manage your collection with Endterm Project.",
+  "name": "BasketWise",
+  "short_name": "BasketWise",
+  "description": "Compare supermarket baskets, plan shopping trips, and track your purchase history with BasketWise.",
   "lang": "en",
   "start_url": "/",
   "scope": "/",

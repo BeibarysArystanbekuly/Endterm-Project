@@ -29,8 +29,8 @@ export default function AuthForm({ creatingAccount = false }) {
         setValidationError('Enter your password.')
         return
       }
-      if (creatingAccount && password.length < 6) {
-        setValidationError('Use at least 6 characters for your password.')
+      if (creatingAccount && (password.length < 8 || !/[0-9]/.test(password) || !/[^A-Za-z0-9\s]/.test(password))) {
+        setValidationError('Use at least 8 characters, one number, and one special character.')
         return
       }
       if (creatingAccount && password !== confirmation) {
@@ -59,11 +59,11 @@ export default function AuthForm({ creatingAccount = false }) {
   return (
     <section className="panel login-layout" aria-labelledby="login-title">
       <div className="login-introduction">
-        <span className="brand-mark" aria-hidden="true">i</span>
-        <p className="eyebrow">Your workspace</p>
-        <h2>A home for your collection.</h2>
-        <p>Keep your ideas, everyday essentials, and all the little details together.</p>
-        <p className="login-aside-note">A little order. A clearer view.</p>
+        <span className="brand-mark" aria-hidden="true">B</span>
+        <p className="eyebrow">Your shopping account</p>
+        <h2>A plan for every basket.</h2>
+        <p>Save your baskets, compare shopping trips, and keep your purchase history together.</p>
+        <p className="login-aside-note">Shop with a plan.</p>
       </div>
       <div className="login-content" aria-busy={busy}>
         <h1 id="login-title">{creatingAccount ? 'Create account' : 'Login'}</h1>
@@ -77,9 +77,9 @@ export default function AuthForm({ creatingAccount = false }) {
                 <label htmlFor="login-email">Email</label>
                 <input id="login-email" type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" />
                 <label htmlFor="login-password">Password</label>
-                <input id="login-password" type="password" autoComplete={creatingAccount ? 'new-password' : 'current-password'} required minLength={creatingAccount ? 6 : undefined} value={password} onChange={(event) => setPassword(event.target.value)} />
+                <input id="login-password" type="password" autoComplete={creatingAccount ? 'new-password' : 'current-password'} required minLength={creatingAccount ? 8 : undefined} value={password} onChange={(event) => setPassword(event.target.value)} />
                 {creatingAccount && <>
-                  <p className="login-note">Use at least 6 characters.</p>
+                  <p className="login-note">Use at least 8 characters, one number, and one special character.</p>
                   <label htmlFor="signup-confirmation">Confirm password</label>
                   <input id="signup-confirmation" type="password" autoComplete="new-password" required value={confirmation} onChange={(event) => setConfirmation(event.target.value)} />
                 </>}
@@ -98,7 +98,7 @@ export default function AuthForm({ creatingAccount = false }) {
           </>
         )}
         <p className="login-note">Your private baskets stay with your account after you sign out.</p>
-        <Link className="inline-link" to="/items">Continue to your collection <span aria-hidden="true">→</span></Link>
+        <Link className="inline-link" to="/products">Continue to products <span aria-hidden="true">→</span></Link>
       </div>
     </section>
   )

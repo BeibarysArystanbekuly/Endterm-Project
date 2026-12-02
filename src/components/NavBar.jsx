@@ -26,9 +26,9 @@ export default function NavBar() {
     <header className="topbar" ref={header} onKeyDown={(event) => {
       if (event.key === 'Escape' && expanded) { closeMenu(); toggle.current?.focus() }
     }}>
-      <Link className="brand" to="/" aria-label="Endterm Project home">
-        <span className="brand-mark" aria-hidden="true">E</span>
-        Endterm Project<span className="badge">WORKSPACE</span>
+      <Link className="brand" to="/" aria-label="BasketWise home">
+        <span className="brand-mark" aria-hidden="true">B</span>
+        BasketWise<span className="badge">SHOPPING</span>
       </Link>
       <button className="menu-toggle" type="button" ref={toggle}
         aria-expanded={expanded} aria-controls="primary-navigation" aria-label={expanded ? 'Close menu' : 'Open menu'}
@@ -39,8 +39,6 @@ export default function NavBar() {
         onClick={(event) => { if (event.target.closest('a')) closeMenu() }}>
         <NavLink to="/" end>Home</NavLink>
         <NavLink to="/products">Products</NavLink>
-        <NavLink to="/items">Items</NavLink>
-        <NavLink to="/catalog">Public catalog</NavLink>
         <NavLink to="/dashboard">Dashboard</NavLink>
         <NavLink to="/about">About</NavLink>
         {initializing ? <span className="nav-auth-status" role="status">Checking session…</span> : user ? (

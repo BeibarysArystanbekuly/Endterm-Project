@@ -46,7 +46,7 @@ describe('item details', () => {
     expect(screen.queryByLabelText('Name')).toBeNull()
     expect(screen.getByRole('link', { name: 'All Items' })).toBeTruthy()
     fireEvent.click(screen.getByRole('link', { name: 'Back to home' }))
-    await screen.findByRole('heading', { name: 'A little order. A clearer view.' })
+    await screen.findByRole('heading', { name: 'A smarter basket starts here.' })
   })
 
   it('fetches the URL ID and displays seven meaningful API fields', async () => {
@@ -106,15 +106,15 @@ describe('item details', () => {
     expect(details.queryByRole('alert')).toBeNull()
   })
 
-  it('uses Back to return to the dashboard without replacing the layout', async () => {
-    renderApp('/dashboard')
-    await screen.findByRole('heading', { name: 'Dashboard' })
+  it('uses Back to return to the collection without replacing the layout', async () => {
+    renderApp('/items')
+    await screen.findByRole('heading', { name: 'All the little details.' })
     const navigation = screen.getByRole('navigation', { name: 'Main navigation' })
-    fireEvent.click(await screen.findByRole('link', { name: /^Item 1 Planned/ }))
+    fireEvent.click(await itemLink(1))
     await screen.findByDisplayValue('Item 1')
     fireEvent.click(screen.getByRole('link', { name: 'Back', exact: true }))
-    await screen.findByRole('heading', { name: 'Dashboard' })
-    expect(window.location.hash).toBe('#/dashboard')
+    await screen.findByRole('heading', { name: 'All the little details.' })
+    await waitFor(() => expect(window.location.hash).toBe('#/items'))
     expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBe(navigation)
   })
 
@@ -130,9 +130,9 @@ describe('item details', () => {
 describe('shared layout and routes', () => {
   it('navigates every main page without replacing the shared layout', async () => {
     renderApp('/')
-    await screen.findByRole('heading', { name: 'A little order. A clearer view.' })
+    await screen.findByRole('heading', { name: 'A smarter basket starts here.' })
     const navigation = screen.getByRole('navigation', { name: 'Main navigation' })
-    for (const [link, heading] of [['About', 'About Endterm Project'], ['Dashboard', 'Dashboard'], ['Login', 'Login'], ['Signup', 'Create account'], ['Items', 'All the little details.'], ['Home', 'A little order. A clearer view.']]) {
+    for (const [link, heading] of [['About', 'About BasketWise'], ['Dashboard', 'Login'], ['Login', 'Login'], ['Signup', 'Create account'], ['Products', 'Know what goes in your basket.'], ['Home', 'A smarter basket starts here.']]) {
       fireEvent.click(screen.getByRole('link', { name: link, exact: true }))
       await screen.findByRole('heading', { name: heading, exact: true })
       expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBe(navigation)
@@ -172,7 +172,7 @@ describe('shared layout and routes', () => {
     renderApp('/unknown/path')
     await screen.findByText('404 · Page not found')
     fireEvent.click(screen.getByRole('link', { name: 'Back to home' }))
-    await screen.findByRole('heading', { name: 'A little order. A clearer view.' })
+    await screen.findByRole('heading', { name: 'A smarter basket starts here.' })
   })
 
   it('uses the custom 404 for unmatched nested URLs', async () => {
@@ -184,7 +184,7 @@ describe('shared layout and routes', () => {
 
   it('does not change the route when using the skip link', async () => {
     renderApp('/about')
-    await screen.findByRole('heading', { name: 'About Endterm Project' })
+    await screen.findByRole('heading', { name: 'About BasketWise' })
     fireEvent.click(screen.getByRole('link', { name: 'Skip to content' }))
     expect(document.activeElement).toBe(screen.getByRole('main'))
     expect(window.location.hash).toBe('#/about')
@@ -282,13 +282,10 @@ describe('collection behavior through routed pages', () => {
     expect(window.location.hash).toBe('#/items')
   })
 
-  it('uses dashboard totals and links returned by the API', async () => {
-    api.getDashboard.mockResolvedValue(dashboardResponse([record(42, { name: 'From the API' })], 123))
+  it('protects the shopping dashboard without fetching the old collection statistics', async () => {
     renderApp('/dashboard')
-    const total = await screen.findByRole('group', { name: 'Total items', exact: true })
-    expect(within(total).getByText('123')).toBeTruthy()
-    fireEvent.click(screen.getByRole('link', { name: /^From the API/ }))
-    await screen.findByDisplayValue('Item 42')
-    expect(api.getItem).toHaveBeenCalledWith('42')
+    await screen.findByRole('heading', { name: 'Login', exact: true })
+    expect(window.location.hash).toBe('#/login')
+    expect(api.getDashboard).not.toHaveBeenCalled()
   })
 })

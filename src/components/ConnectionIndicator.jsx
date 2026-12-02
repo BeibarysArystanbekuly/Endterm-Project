@@ -8,7 +8,7 @@ export default function ConnectionIndicator() {
     <div className={`connection-indicator is-${status}`}>
       <p role="status" aria-live="polite">
         <strong>{status === 'online' ? 'Online' : status === 'offline' ? 'Offline' : 'Checking connection…'}</strong>
-        {status === 'offline' && ' — Endterm Project is unreachable. Saved pages and cached data are still available.'}
+        {status === 'offline' && ' — BasketWise is unreachable. Saved pages and cached data are still available.'}
       </p>
       {status === 'offline' && <div className="connection-actions">
         <button type="button" onClick={checkConnection} disabled={checking}>{checking ? 'Checking…' : 'Retry Connection'}</button>

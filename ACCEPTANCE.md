@@ -1,4 +1,38 @@
-# Endterm Project acceptance verification
+# BasketWise acceptance verification
+
+## Task 4 - 2 December 2026
+
+- Application: https://endterm-project-c0b1a.web.app
+- Authenticated shopping dashboard: https://endterm-project-c0b1a.web.app/#/dashboard
+- Public product catalog: https://endterm-project-c0b1a.web.app/#/products
+
+The dashboard now summarizes actual owner-specific purchase snapshots: six
+calculated statistics, product-cost breakdowns by store and category, date/store
+filters in the URL, and links to matching products and purchase records. The
+current draft count is independent of purchase filters; store selection includes
+whole trips. Cost breakdowns exclude travel; the total includes it. Missing
+baselines remain unavailable instead of implying zero savings.
+
+Home, About, login, navigation, offline recovery and install metadata describe
+BasketWise. Signup requires matching passwords with at least eight characters,
+a digit and a non-whitespace special character. Old generic demos retain their
+direct URLs but no longer appear in the primary navigation.
+
+Validation: 191 automated checks passed (166 Vitest, 21 PWA/offline, 4 async).
+Eight additional real-browser checks passed at 320px and desktop for responsive
+routes, navigation, authentication validation and installability. A disposable
+Firebase account verified purchase creation, exact dashboard totals, query
+persistence, category navigation, independent mobile login, purchase history after
+basket removal, and private-state removal on logout. Test accounts and records
+were removed. The final HTTPS deployment also passed the full purchase/dashboard
+workflow and offline catalog/detail navigation with reconnection. Physical
+devices were not tested.
+
+Private shopping records and the dashboard need a connection. The public catalog
+retains offline support. Seeded store prices are fictional examples.
+
+## Earlier PWA verification
+
 
 Verified on 2026-11-19.
 
