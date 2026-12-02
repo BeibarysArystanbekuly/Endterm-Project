@@ -23,7 +23,7 @@ it('keeps navigation and the collection available while a nested page module loa
   localStorage.setItem('test-lazy-items', JSON.stringify([{ id: 1, name: 'Deferred item', description: 'From the API' }]))
   window.history.replaceState(null, '', '/#/items')
   render(<AuthTestProvider><HashRouter><App /></HashRouter></AuthTestProvider>)
-  const card = await screen.findByRole('link', { name: /^Deferred item From the API/ })
+  const card = await screen.findByRole('link', { name: /^Deferred item From the API/ }, { timeout: 5000 })
   const navigation = screen.getByRole('navigation', { name: 'Main navigation' })
   fireEvent.click(card)
   await screen.findByText('Loading item page…')

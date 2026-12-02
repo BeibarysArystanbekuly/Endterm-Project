@@ -373,8 +373,35 @@ and performs explicit Open Food Facts v3 barcode lookups with a browser-compatib
 X-User-Agent. Imports require preview and confirmation. They persist in the
 browser under `basketwise-products-v1` and do not create records on Open Food Facts.
 They have no prices until observations are supplied. These public catalog imports
-are device-local; private account baskets are a later implementation stage.
+are device-local; private account baskets use Firestore as described below.
 
 The catalog search is debounced, URL-driven and protected against stale responses.
 The product seed and saved imports work offline once the PWA shell is cached.
 External product lookups require connectivity; missing remote images show a fallback.
+
+
+## Private baskets
+
+`/#/baskets` and `/#/baskets/:id` require Firebase Authentication. Basket documents
+are stored in `basketwiseUsers/{uid}/baskets/{basketId}` in the project's default
+Standard Firestore database, located in `europe-west3`. The deployed `firestore.rules`
+restrict reads, queries, writes and deletes to the authenticated owner and validate
+metadata, revision numbers, timestamps, and collection size limits.
+
+`src/services/basketModel.js` defines Basket v1 validation and item snapshots.
+Each basket has a name, optional KZT budget and notes, product entries, ownership,
+schema version, timestamps and revision. Quantities count whole packages (1?999),
+with at most 100 different products. Basket transactions preserve concurrent
+changes and remember the last 50 operation IDs to deduplicate recent retries.
+
+Private records use Firestore Lite with online reads and memory-only UI state.
+They are cleared from the displayed state on logout/account changes and are never
+stored in browser localStorage or service-worker caches. The public catalog keeps
+its existing offline support. Use Refresh baskets to see changes from another client.
+
+Deploy rules with `firebase deploy --only firestore:rules --project task-6-b7966`.
+`npm test` includes validation and account-state regression checks. The explicit
+manual scripts `node tests/live-baskets.mjs` and `node tests/live-baskets-ui.mjs`
+verify the deployed backend/security and browser workflow using disposable accounts
+and baskets, which they remove afterward. The UI script defaults to the live site;
+set `BASKETWISE_TEST_ORIGIN` to use a frontend preview with the same deployed backend.

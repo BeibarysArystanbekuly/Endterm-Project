@@ -10,6 +10,7 @@ const firebase = vi.hoisted(() => ({
   createUserWithEmailAndPassword: vi.fn(), signInWithEmailAndPassword: vi.fn(),
   signInWithPopup: vi.fn(), signOut: vi.fn(),
 }))
+vi.mock('../src/services/baskets.js', () => ({ listBaskets: async () => [], basketError: (error) => error.message }))
 vi.mock('../src/firebase.js', () => ({ auth: firebase.auth, googleProvider: firebase.googleProvider }))
 vi.mock('firebase/auth', () => firebase)
 

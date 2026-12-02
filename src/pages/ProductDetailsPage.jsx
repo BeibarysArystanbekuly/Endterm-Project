@@ -1,5 +1,6 @@
 import { Link, useLocation, useParams } from 'react-router'
 import LoadingState from '../components/LoadingState.jsx'
+import AddToBasket from '../components/AddToBasket.jsx'
 import ProductImage from '../components/ProductImage.jsx'
 import { useProduct } from '../hooks/useProducts.js'
 import { formatPrice, unitPrice } from '../api/productModel.js'
@@ -27,6 +28,7 @@ export default function ProductDetailsPage() {
           </dl>
         </div>
       </section>
+      <AddToBasket product={product} />
       <section className="panel product-observations"><h2>Price observations</h2><p>All seeded prices below are fictional KZT examples. They demonstrate comparison and filtering. Product information is sourced independently from Open Food Facts.</p>
         {product.prices.length ? <div className="product-table-scroll"><table><caption>Demonstration prices by store and observation date</caption><thead><tr><th scope="col">Store</th><th scope="col">Package price</th><th scope="col">Unit price</th><th scope="col">Observed</th><th scope="col">Source</th></tr></thead><tbody>{product.prices.map((price) => <tr key={price.id}><td>{price.storeName}</td><td>{formatPrice(price.amount, price.currency)}</td><td>{unitPrice(product, price.amount) === null ? 'Unavailable' : `${formatPrice(unitPrice(product, price.amount), price.currency)} / ${product.unit === 'g' ? 'kg' : 'L'}`}</td><td>{price.observedAt}</td><td>Demonstration</td></tr>)}</tbody></table></div> : <p>No price observations have been recorded for this imported product.</p>}
       </section>

@@ -1,5 +1,6 @@
 import { Suspense } from 'react'
 import { Outlet, useLocation } from 'react-router'
+import BasketsProvider from '../context/BasketsProvider.jsx'
 import NavBar from '../components/NavBar.jsx'
 import LoadingState from '../components/LoadingState.jsx'
 import UpdateNotification from '../components/UpdateNotification.jsx'
@@ -9,7 +10,7 @@ import NavigationBoundary from '../components/NavigationBoundary.jsx'
 export default function RootLayout() {
   const location = useLocation()
   return (
-    <div className="app-shell">
+    <BasketsProvider><div className="app-shell">
       <a className="skip-link" href="#main-content" onClick={(event) => { event.preventDefault(); document.getElementById('main-content').focus() }}>Skip to content</a>
       <NavBar />
       <UpdateNotification />
@@ -22,6 +23,6 @@ export default function RootLayout() {
         </NavigationBoundary>
         <footer className="page-footer"><span>Made for the details that matter.</span><span>ENDTERM PROJECT / YOUR COLLECTION</span></footer>
       </main>
-    </div>
+    </div></BasketsProvider>
   )
 }

@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function validBasket(uid) {
+      let data = request.resource.data;
+      return data.keys().hasAll(['name', 'notes', 'budget', 'currency', 'ownerId', 'items', 'schemaVersion', 'revision', 'operationIds', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'notes', 'budget', 'currency', 'ownerId', 'items', 'schemaVersion', 'revision', 'operationIds', 'createdAt', 'updatedAt'])
+        && data.ownerId == uid && data.schemaVersion == 1
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 80
+        && data.notes is string && data.notes.size() <= 1000
+        && (data.budget == null || (data.budget is number && data.budget >= 0 && data.budget <= 1000000000))
+        && data.currency == 'KZT'
+        && data.items is list && data.items.size() <= 100
+        && data.operationIds is list && data.operationIds.size() > 0 && data.operationIds.size() <= 50
+        && data.revision is int && data.revision > 0
+        && data.createdAt is timestamp && data.updatedAt == request.time;
+    }
+    match /basketwiseUsers/{uid}/baskets/{basketId} {
+      allow read, delete: if owner(uid);
+      allow create: if owner(uid) && validBasket(uid)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.revision == 1;
+      allow update: if owner(uid) && validBasket(uid)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.revision == resource.data.revision + 1;
+    }
+  }
+}

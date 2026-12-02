@@ -45,6 +45,7 @@ export default function NavBar() {
         <NavLink to="/about">About</NavLink>
         {initializing ? <span className="nav-auth-status" role="status">Checking session…</span> : user ? (
           <>
+            <NavLink to="/baskets">My baskets</NavLink>
             <NavLink to="/profile">Profile</NavLink>
             <LogoutButton className="nav-logout" />
           </>

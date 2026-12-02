@@ -1,10 +1,13 @@
 import { useState } from 'react'
-import { Link, Navigate } from 'react-router'
+import { Link, Navigate, useLocation } from 'react-router'
 import { useAuth } from '../hooks/useAuth.js'
 import { authErrorMessage } from '../utils/authErrorMessage.js'
 import '../styles/pages.css'
 
 export default function AuthForm({ creatingAccount = false }) {
+  const location = useLocation()
+  const destination = location.state?.from
+  const returnTo = destination?.pathname?.startsWith('/') && !destination.pathname.startsWith('//') ? destination : '/profile'
   const { user, loading, initializing, error, clearError, signup, login, loginWithGoogle } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -49,7 +52,7 @@ export default function AuthForm({ creatingAccount = false }) {
     }
   }
 
-  if (!initializing && user) return <Navigate to="/profile" replace />
+  if (!initializing && user) return <Navigate to={returnTo} replace />
 
   const message = validationError || (error ? authErrorMessage(error) : '')
 
@@ -94,7 +97,7 @@ export default function AuthForm({ creatingAccount = false }) {
             </Link>
           </>
         )}
-        <p className="login-note">Your collection is stored in this browser and is not synced to your account.</p>
+        <p className="login-note">Your private baskets stay with your account after you sign out.</p>
         <Link className="inline-link" to="/items">Continue to your collection <span aria-hidden="true">→</span></Link>
       </div>
     </section>

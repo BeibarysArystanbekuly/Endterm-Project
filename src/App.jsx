@@ -1,8 +1,11 @@
 import { lazy } from 'react'
-import { Route, Routes } from 'react-router'
+import { Route, Routes, useLocation } from 'react-router'
 import RootLayout from './layouts/RootLayout.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import OfflinePage from './pages/OfflinePage.jsx'
+
+const BasketsPage = lazy(() => import('./pages/BasketsPage.jsx'))
+const BasketDetailsPage = lazy(() => import('./pages/BasketDetailsPage.jsx'))
 
 const ProductsPage = lazy(() => import('./pages/ProductsPage.jsx'))
 const ProductDetailsPage = lazy(() => import('./pages/ProductDetailsPage.jsx'))
@@ -19,6 +22,7 @@ const NotFoundPage = lazy(() => import('./pages/NotFoundPage.jsx'))
 const PublicCatalogPage = lazy(() => import('./pages/PublicCatalogPage.jsx'))
 
 export default function App() {
+  const location = useLocation()
   return (
     <Routes>
       <Route element={<RootLayout />}>
@@ -39,6 +43,8 @@ export default function App() {
         <Route path="login" element={<LoginPage />} />
         <Route path="signup" element={<SignupPage />} />
         <Route element={<ProtectedRoute />}>
+          <Route path="baskets" element={<BasketsPage />} />
+          <Route path="baskets/:id" element={<BasketDetailsPage key={location.pathname} />} />
           <Route path="profile" element={<ProfilePage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
