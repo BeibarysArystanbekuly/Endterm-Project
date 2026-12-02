@@ -4,6 +4,11 @@ import RootLayout from './layouts/RootLayout.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import OfflinePage from './pages/OfflinePage.jsx'
 
+const CompareBasketPage = lazy(() => import('./pages/CompareBasketPage.jsx'))
+const ShoppingPlanPage = lazy(() => import('./pages/ShoppingPlanPage.jsx'))
+const PurchaseHistoryPage = lazy(() => import('./pages/PurchaseHistoryPage.jsx'))
+const PurchaseDetailsPage = lazy(() => import('./pages/PurchaseDetailsPage.jsx'))
+
 const BasketsPage = lazy(() => import('./pages/BasketsPage.jsx'))
 const BasketDetailsPage = lazy(() => import('./pages/BasketDetailsPage.jsx'))
 
@@ -43,6 +48,10 @@ export default function App() {
         <Route path="login" element={<LoginPage />} />
         <Route path="signup" element={<SignupPage />} />
         <Route element={<ProtectedRoute />}>
+          <Route path="baskets/:id/compare" element={<CompareBasketPage key={location.pathname} />} />
+          <Route path="shopping-plans/:id" element={<ShoppingPlanPage key={location.pathname} />} />
+          <Route path="purchases" element={<PurchaseHistoryPage />} />
+          <Route path="purchases/:id" element={<PurchaseDetailsPage key={location.pathname} />} />
           <Route path="baskets" element={<BasketsPage />} />
           <Route path="baskets/:id" element={<BasketDetailsPage key={location.pathname} />} />
           <Route path="profile" element={<ProfilePage />} />

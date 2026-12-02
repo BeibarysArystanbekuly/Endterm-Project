@@ -26,7 +26,8 @@ export function useBasketAction() {
     const operationId = retry.current.id
     setState({ uid, pending: true, error: '', notice: '' })
     try {
-      const result = await api[type](uid, ...args, operationId)
+      const operation = api[type] || (await import('../services/shopping.js'))[type]
+      const result = await operation(uid, ...args, operationId)
       retry.current = null
       if (!mounted.current || currentUid.current !== uid) return null
       if (mounted.current && currentUid.current === uid) {

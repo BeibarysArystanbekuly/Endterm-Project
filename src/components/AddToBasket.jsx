@@ -5,7 +5,8 @@ import BasketFeedback from './BasketFeedback.jsx'
 import '../styles/baskets.css'
 
 export default function AddToBasket({ product }) {
-  const { uid, baskets, status, error, reload } = useBaskets()
+  const { uid, baskets: allBaskets, status, error, reload } = useBaskets()
+  const baskets = allBaskets.filter((basket) => basket.status !== 'purchased')
   const location = useLocation()
   const [basketId, setBasketId] = useState(new URLSearchParams(location.search).get('basket') || '')
   const [quantity, setQuantity] = useState('1')

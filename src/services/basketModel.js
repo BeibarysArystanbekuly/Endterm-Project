@@ -30,6 +30,7 @@ export function basketProduct(product, quantity) {
 }
 
 export function changeBasket(basket, change) {
+  if (basket.status === 'purchased') throw new Error('This basket has been purchased. Create another basket for a new shopping trip.')
   if (change.type === 'details') return { ...basket, ...basketFields(change.values) }
   const items = [...basket.items]
   const index = items.findIndex((item) => item.productId === change.productId)
@@ -57,5 +58,5 @@ export function decodeBasket(id, data) {
     if (!/^\d{8,14}$/.test(item.productId) || typeof item.name !== 'string' || !item.name) throw new Error('A basket contains an invalid product record.')
     packageCount(item.quantity)
   }
-  return { ...data, id, createdAt: data.createdAt?.toDate?.().toISOString() || null, updatedAt: data.updatedAt?.toDate?.().toISOString() || null }
+  return { ...data, id, status: data.status || 'draft', savedPlanId: data.savedPlanId || null, purchaseId: data.purchaseId || null, createdAt: data.createdAt?.toDate?.().toISOString() || null, updatedAt: data.updatedAt?.toDate?.().toISOString() || null }
 }

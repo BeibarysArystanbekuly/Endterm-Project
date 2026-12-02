@@ -31,10 +31,11 @@ export default function BasketDetailsPage() {
         <p>{basket.budget === null ? 'No budget set' : `Budget ${formatPrice(basket.budget)}`}</p>
         {basket.notes && <p>{basket.notes}</p>}
         <p className="basket-muted">{basket.items.length} different products · {basket.items.reduce((count, item) => count + item.quantity, 0)} packages</p>
-        <div className="basket-actions"><button onClick={() => setEditing(!editing)}>{editing ? 'Close details editor' : 'Edit basket details'}</button><Link className="button primary" to={`/products?basket=${id}`}>Browse products to add</Link></div>
-        {editing && <BasketForm key={id} basket={basket} onSaved={() => { setEditing(false); setNotice('Basket details saved.') }} />}
+        <div className="basket-actions"><button disabled={basket.status === 'purchased'} onClick={() => setEditing(!editing)}>{editing ? 'Close details editor' : 'Edit basket details'}</button>{basket.status !== 'purchased' && <><Link className="button primary" to={`/products?basket=${id}`}>Browse products to add</Link><Link className="button" to={`/baskets/${id}/compare`}>Compare shopping options</Link></>}</div>
+        {editing && basket.status !== 'purchased' && <BasketForm key={id} basket={basket} onSaved={() => { setEditing(false); setNotice('Basket details saved.') }} />}
       </section>
-      {basket.items.length ? <ul className="basket-lines">{basket.items.map((item) => <BasketLine key={item.productId} item={item} basketId={id} />)}</ul> : <section className="panel state"><h2>Your basket is empty.</h2><p>Choose products from the catalog and set how many packages you need.</p></section>}
+      {basket.status === 'purchased' ? <p className="basket-success" role="status">Purchased ? <Link to={`/purchases/${basket.purchaseId}`}>View purchase record</Link></p> : basket.savedPlanId && <p className="basket-success"><Link to={`/shopping-plans/${basket.savedPlanId}`}>Review saved shopping plan</Link></p>}
+      {basket.items.length ? <ul className="basket-lines">{basket.items.map((item) => <BasketLine key={item.productId} item={item} basketId={id} readOnly={basket.status === 'purchased'} />)}</ul> : <section className="panel state"><h2>Your basket is empty.</h2><p>Choose products from the catalog and set how many packages you need.</p></section>}
       <section className="panel basket-panel">
         <BasketFeedback action={action} />
         {confirmDelete ? <><p>Delete “{basket.name}” and all its entries?</p><div className="basket-actions"><button className="danger" disabled={action.pending} onClick={remove}>{action.pending ? 'Deleting…' : 'Confirm delete basket'}</button><button disabled={action.pending} onClick={() => setConfirmDelete(false)}>Keep basket</button></div></> : <button className="text-danger" onClick={() => setConfirmDelete(true)}>Delete basket</button>}

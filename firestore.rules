@@ -1,32 +1,103 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function owner(uid) {
-      return request.auth != null && request.auth.uid == uid;
-    }
+    function owner(uid) { return request.auth != null && request.auth.uid == uid; }
+    function pointer(value) { return value == null || (value is string && value.matches('^[a-zA-Z0-9-]{1,128}$')); }
     function validBasket(uid) {
       let data = request.resource.data;
       return data.keys().hasAll(['name', 'notes', 'budget', 'currency', 'ownerId', 'items', 'schemaVersion', 'revision', 'operationIds', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['name', 'notes', 'budget', 'currency', 'ownerId', 'items', 'schemaVersion', 'revision', 'operationIds', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'notes', 'budget', 'currency', 'ownerId', 'items', 'schemaVersion', 'revision', 'operationIds', 'createdAt', 'updatedAt', 'status', 'savedPlanId', 'purchaseId'])
         && data.ownerId == uid && data.schemaVersion == 1
         && data.name is string && data.name.size() > 0 && data.name.size() <= 80
         && data.notes is string && data.notes.size() <= 1000
         && (data.budget == null || (data.budget is number && data.budget >= 0 && data.budget <= 1000000000))
-        && data.currency == 'KZT'
-        && data.items is list && data.items.size() <= 100
+        && data.currency == 'KZT' && data.items is list && data.items.size() <= 100
         && data.operationIds is list && data.operationIds.size() > 0 && data.operationIds.size() <= 50
         && data.revision is int && data.revision > 0
+        && data.get('status', 'draft') in ['draft', 'purchased']
+        && pointer(data.get('savedPlanId', null)) && pointer(data.get('purchaseId', null))
         && data.createdAt is timestamp && data.updatedAt == request.time;
+    }
+    function savesPlan(uid, basketId) {
+      let data = request.resource.data;
+      let planId = data.get('savedPlanId', null);
+      let plan = getAfter(/databases/$(database)/documents/basketwiseUsers/$(uid)/shoppingPlans/$(planId)).data;
+      return planId is string && plan.ownerId == uid && plan.basketId == basketId
+        && plan.basketRevision == data.revision && plan.createdAt == request.time
+        && data.diff(resource.data).affectedKeys().hasOnly(['savedPlanId', 'status', 'purchaseId', 'revision', 'updatedAt', 'operationIds']);
+    }
+    function recordsPurchase(uid, basketId) {
+      let data = request.resource.data;
+      let planId = resource.data.get('savedPlanId', null);
+      let purchase = getAfter(/databases/$(database)/documents/basketwiseUsers/$(uid)/purchases/$(planId)).data;
+      return data.get('status', 'draft') == 'purchased' && data.get('purchaseId', null) == planId
+        && planId is string && data.get('savedPlanId', null) == planId
+        && purchase.ownerId == uid && purchase.basketId == basketId && purchase.planId == planId
+        && purchase.purchasedAt == request.time
+        && data.diff(resource.data).affectedKeys().hasOnly(['status', 'purchaseId', 'revision', 'updatedAt']);
     }
     match /basketwiseUsers/{uid}/baskets/{basketId} {
       allow read, delete: if owner(uid);
       allow create: if owner(uid) && validBasket(uid)
-        && request.resource.data.createdAt == request.time
-        && request.resource.data.revision == 1;
+        && request.resource.data.createdAt == request.time && request.resource.data.revision == 1
+        && request.resource.data.get('status', 'draft') == 'draft'
+        && request.resource.data.get('savedPlanId', null) == null && request.resource.data.get('purchaseId', null) == null;
       allow update: if owner(uid) && validBasket(uid)
         && request.resource.data.createdAt == resource.data.createdAt
         && request.resource.data.ownerId == resource.data.ownerId
-        && request.resource.data.revision == resource.data.revision + 1;
+        && request.resource.data.revision == resource.data.revision + 1
+        && resource.data.get('status', 'draft') == 'draft'
+        && ((request.resource.data.get('status', 'draft') == 'draft'
+          && request.resource.data.get('purchaseId', null) == null
+          && (request.resource.data.get('savedPlanId', null) == null || savesPlan(uid, basketId)))
+          || recordsPurchase(uid, basketId));
+    }
+    function validPlan(uid, planId) {
+      let data = request.resource.data;
+      let before = get(/databases/$(database)/documents/basketwiseUsers/$(uid)/baskets/$(data.basketId)).data;
+      let after = getAfter(/databases/$(database)/documents/basketwiseUsers/$(uid)/baskets/$(data.basketId)).data;
+      return data.keys().hasAll(['ownerId', 'basketId', 'basketName', 'basketRevision', 'schemaVersion', 'createdAt', 'optionId', 'kind', 'title', 'storeIds', 'storeNames', 'lines', 'coveredCount', 'itemCount', 'currency', 'subtotalMinor', 'travelPerStoreMinor', 'travelMinor', 'totalMinor', 'baselineMinor', 'budgetMinor', 'savingsMinor', 'budgetRemainingMinor', 'asOf', 'maxAgeDays'])
+        && data.keys().hasOnly(['ownerId', 'basketId', 'basketName', 'basketRevision', 'schemaVersion', 'createdAt', 'optionId', 'kind', 'title', 'storeIds', 'storeNames', 'lines', 'coveredCount', 'itemCount', 'currency', 'subtotalMinor', 'travelPerStoreMinor', 'travelMinor', 'totalMinor', 'baselineMinor', 'budgetMinor', 'savingsMinor', 'budgetRemainingMinor', 'asOf', 'maxAgeDays'])
+        && data.ownerId == uid && data.schemaVersion == 1 && data.currency == 'KZT'
+        && data.kind in ['single', 'split'] && data.title is string && data.optionId is string
+        && data.storeIds is list && data.storeIds.size() > 0 && data.storeIds.size() <= 8
+        && data.storeNames is list && data.storeNames.size() == data.storeIds.size()
+        && ((data.kind == 'single' && data.storeIds.size() == 1) || (data.kind == 'split' && data.storeIds.size() > 1))
+        && data.lines is list && data.lines.size() > 0 && data.lines.size() <= 100
+        && data.coveredCount == data.lines.size() && data.itemCount == data.coveredCount
+        && data.subtotalMinor is int && data.subtotalMinor >= 0
+        && data.travelPerStoreMinor is int && data.travelPerStoreMinor >= 0 && data.travelPerStoreMinor <= 100000000
+        && data.travelMinor == data.travelPerStoreMinor * data.storeIds.size()
+        && data.totalMinor is int && data.totalMinor == data.subtotalMinor + data.travelMinor
+        && (data.baselineMinor == null ? data.savingsMinor == null : data.savingsMinor == data.baselineMinor - data.totalMinor)
+        && (data.budgetMinor == null ? data.budgetRemainingMinor == null : data.budgetRemainingMinor == data.budgetMinor - data.totalMinor)
+        && data.asOf is string && data.maxAgeDays in [0, 7, 30, 90]
+        && data.createdAt == request.time && before.get('status', 'draft') == 'draft'
+        && data.basketName == before.name && data.itemCount == before.items.size()
+        && data.basketRevision == before.revision + 1
+        && after.revision == data.basketRevision && after.savedPlanId == planId
+        && after.status == 'draft' && after.updatedAt == request.time;
+    }
+    match /basketwiseUsers/{uid}/shoppingPlans/{planId} {
+      allow read, delete: if owner(uid);
+      allow create: if owner(uid) && validPlan(uid, planId);
+      allow update: if false;
+    }
+    match /basketwiseUsers/{uid}/purchases/{purchaseId} {
+      allow read, delete: if owner(uid);
+      allow create: if owner(uid)
+        && request.resource.data.keys().hasAll(['ownerId', 'basketId', 'planId', 'schemaVersion', 'snapshot', 'purchasedAt'])
+        && request.resource.data.keys().hasOnly(['ownerId', 'basketId', 'planId', 'schemaVersion', 'snapshot', 'purchasedAt'])
+        && request.resource.data.ownerId == uid && request.resource.data.schemaVersion == 1
+        && request.resource.data.planId == purchaseId && request.resource.data.purchasedAt == request.time
+        && request.resource.data.snapshot == get(/databases/$(database)/documents/basketwiseUsers/$(uid)/shoppingPlans/$(purchaseId)).data
+        && request.resource.data.snapshot.basketId == request.resource.data.basketId
+        && get(/databases/$(database)/documents/basketwiseUsers/$(uid)/baskets/$(request.resource.data.basketId)).data.get('status', 'draft') == 'draft'
+        && get(/databases/$(database)/documents/basketwiseUsers/$(uid)/baskets/$(request.resource.data.basketId)).data.revision == request.resource.data.snapshot.basketRevision
+        && getAfter(/databases/$(database)/documents/basketwiseUsers/$(uid)/baskets/$(request.resource.data.basketId)).data.status == 'purchased'
+        && getAfter(/databases/$(database)/documents/basketwiseUsers/$(uid)/baskets/$(request.resource.data.basketId)).data.purchaseId == purchaseId
+        && getAfter(/databases/$(database)/documents/basketwiseUsers/$(uid)/baskets/$(request.resource.data.basketId)).data.updatedAt == request.time;
+      allow update: if false;
     }
   }
 }

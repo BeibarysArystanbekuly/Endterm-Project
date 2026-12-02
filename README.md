@@ -405,3 +405,37 @@ manual scripts `node tests/live-baskets.mjs` and `node tests/live-baskets-ui.mjs
 verify the deployed backend/security and browser workflow using disposable accounts
 and baskets, which they remove afterward. The UI script defaults to the live site;
 set `BASKETWISE_TEST_ORIGIN` to use a frontend preview with the same deployed backend.
+
+## Shopping comparisons and purchase history
+
+From a draft basket, choose **Compare shopping options**. BasketWise compares
+complete single-store trips and the cheapest split-store trip, including a user
+entered travel cost charged once per store actually visited. Totals use integer
+tiyn (100 per KZT). Missing or expired prices are shown as incomplete coverage;
+partial totals cannot be saved as complete shopping plans. The budget and savings
+use the same travel assumptions; savings compare against the cheapest complete
+single-store trip. All seeded prices and stores are fictional demonstrations.
+
+Saved quotes live in `basketwiseUsers/{uid}/shoppingPlans/{planId}` and preserve
+product, package, store, observation date, price, quantity, travel and total
+snapshots. Editing the basket invalidates its current plan. Recording a purchase
+requires explicit confirmation and atomically creates
+`basketwiseUsers/{uid}/purchases/{planId}` while marking the basket purchased.
+Repeated and concurrent confirmations resolve to one record. Purchased baskets
+cannot be edited; removing a basket preserves its purchase history. The saved
+plan and purchase snapshots cannot be updated. No payment is taken.
+
+Routes `/#/shopping-plans/:id`, `/#/purchases` and `/#/purchases/:id` require login.
+These private records require connectivity and follow the same owner-only and
+account-change isolation rules as baskets. Public catalog PWA support remains
+available offline.
+
+`npm test` covers comparisons, money precision, missing observations, stale dates,
+snapshot preservation, ambiguous transaction recovery and account-state changes.
+Explicit manual checks use disposable records and remove them afterward:
+
+- `node tests/live-shopping.mjs`: deployed database transactions and security.
+- `node tests/live-shopping-ui.mjs`: desktop/mobile browser flow; accepts
+  `BASKETWISE_TEST_ORIGIN` to test a local preview against deployed Firebase.
+- `firebase emulators:exec --config firebase.emulators.json --only auth,firestore --project demo-basketwise-task3 "node tests/emulator-shopping.mjs"`:
+  isolated transaction and simultaneous-confirmation verification.

@@ -3,14 +3,14 @@ import { getAuth } from 'firebase/auth'
 import { collection, doc, getDocs, getFirestore, orderBy, query, runTransaction, serverTimestamp } from 'firebase/firestore/lite'
 import { basketFields, changeBasket, decodeBasket } from './basketModel.js'
 
-function userCollection(uid) {
+export function userCollection(uid, resource = 'baskets') {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new Error('Reconnect to load or save private baskets.')
   if (!uid || getAuth(getApp()).currentUser?.uid !== uid) throw new Error('Sign in again to access your baskets.')
   // Firestore Lite has no persistent local cache. Account data is read online.
-  return collection(getFirestore(getApp()), 'basketwiseUsers', uid, 'baskets')
+  return collection(getFirestore(getApp()), 'basketwiseUsers', uid, resource)
 }
 
-function basketReference(uid, id) {
+export function basketReference(uid, id) {
   if (!/^[a-zA-Z0-9-]{1,128}$/.test(id)) throw new Error('Invalid basket ID.')
   return doc(userCollection(uid), id)
 }
@@ -46,7 +46,7 @@ export async function updateBasket(uid, id, change, operationId) {
     const next = changeBasket(current, change)
     transaction.update(reference, {
       name: next.name, notes: next.notes, budget: next.budget, currency: next.currency,
-      items: next.items, revision: current.revision + 1,
+      items: next.items, savedPlanId: null, status: 'draft', purchaseId: null, revision: current.revision + 1,
       operationIds: [...(current.operationIds || []).slice(-49), operationId],
       updatedAt: serverTimestamp(),
     })
