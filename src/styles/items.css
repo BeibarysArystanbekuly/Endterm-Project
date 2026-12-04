@@ -1,6 +1,6 @@
 .filter-toolbar {
   padding:18px 26px;
-  border-bottom:1px solid #edf0e9;
+  border-bottom:1px solid var(--wash);
   display:flex;
   flex-wrap:wrap;
   align-items:flex-end;
@@ -24,7 +24,7 @@
   min-width:0;
   gap:6px;
   font-size:11px;
-  color:#69765f
+  color:var(--muted)
 }
 
 .filter-fields select {
@@ -48,14 +48,14 @@
 
 .item-card {
   height:100%;
-  border:1px solid #dfe5dc;
+  border:1px solid var(--line);
   border-radius:12px;
   background:#fff
 }
 
 .item-card.selected {
-  background:#f4f7ef;
-  border-color:#8fa98b
+  background:var(--wash);
+  border-color:#e98186
 }
 
 .item-card-link {
@@ -70,7 +70,7 @@
 }
 
 .item-card-link:hover:not([aria-disabled="true"]) {
-  background:#f6f8f1
+  background:var(--wash)
 }
 
 .item-card-copy {
@@ -92,7 +92,7 @@
   -webkit-line-clamp:3;
   line-clamp:3;
   overflow:hidden;
-  color:#747c6f;
+  color:var(--muted);
   font-size:12px;
   line-height:1.6
 }
@@ -104,8 +104,8 @@
   flex-wrap:wrap;
   gap:8px;
   padding-top:12px;
-  border-top:1px solid #edf0e9;
-  color:#69765f;
+  border-top:1px solid var(--wash);
+  color:var(--muted);
   font-size:10px;
   overflow-wrap:anywhere
 }
@@ -129,8 +129,8 @@
 }
 
 .card-grid > li:nth-child(3n) .item-avatar {
-  background:#eaf0ee;
-  color:#63847a
+  background:var(--wash);
+  color:var(--brand)
 }
 
 .with-editor .card-grid {

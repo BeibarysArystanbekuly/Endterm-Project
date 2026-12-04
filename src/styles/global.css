@@ -1,7 +1,30 @@
+@font-face {
+  font-family:'DM Sans';
+  src:url('/fonts/dm-sans.woff2') format('woff2');
+  font-style:normal;
+  font-weight:400 800;
+  font-display:swap;
+}
+@font-face {
+  font-family:'Bricolage Grotesque';
+  src:url('/fonts/bricolage-grotesque.woff2') format('woff2');
+  font-style:normal;
+  font-weight:400 800;
+  font-display:swap;
+}
+
 :root {
-  font-family:'Segoe UI',sans-serif;
-  color:#26332e;
-  background:#f7f8f5;
+  --brand:#c92537;
+  --brand-deep:#a4192a;
+  --ink:#322429;
+  --muted:#786367;
+  --line:#efddda;
+  --wash:#fff0ec;
+  --canvas:#fffaf6;
+  --display:'Bricolage Grotesque','Arial',sans-serif;
+  font-family:'DM Sans','Arial',sans-serif;
+  color:var(--ink);
+  background:var(--canvas);
   font-synthesis:none;
   text-rendering:optimizeLegibility;
   -webkit-font-smoothing:antialiased;
@@ -31,18 +54,18 @@ button,select {
 
 button {
   min-width:44px;
-  border:1px solid #dce2dc;
+  border:1px solid var(--line);
   background:white;
-  color:#34443b;
-  border-radius:8px;
+  color:var(--ink);
+  border-radius:12px;
   padding:10px 15px;
   font-weight:600;
-  transition:background .15s
+  transition:background .18s,border-color .18s,box-shadow .18s
 }
 
 button:hover:not(:disabled) {
-  background:#edf2e9;
-  border-color:#b1c0ad
+  background:var(--wash);
+  border-color:#e6b1b4
 }
 
 button:disabled {
@@ -51,21 +74,26 @@ button:disabled {
 }
 
 button:focus-visible,a:focus-visible {
-  outline:3px solid #85a98a;
+  outline:3px solid #e98186;
   outline-offset:3px
 }
 
 input,textarea,select {
-  border:1px solid #dce2dc;
-  border-radius:7px;
+  border:1px solid var(--line);
+  border-radius:10px;
   background:#fff;
-  color:#26332e;
+  color:var(--ink);
   padding:10px 12px
 }
 
 input:focus,textarea:focus,select:focus {
-  outline:2px solid #8fa98b;
+  outline:2px solid #e98186;
   outline-offset:1px
+}
+
+h1,h2,h3 {
+  font-family:var(--display);
+  font-weight:700;
 }
 
 h1,h2,h3,p {
@@ -96,3 +124,5 @@ h1,h2,h3,p,dd,strong {
   white-space:nowrap;
   border:0
 }
+
+::selection {background:#f6b7bf;color:#5a1421}

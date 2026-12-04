@@ -36,6 +36,17 @@ service cloud.firestore {
         && purchase.purchasedAt == request.time
         && data.diff(resource.data).affectedKeys().hasOnly(['status', 'purchaseId', 'revision', 'updatedAt']);
     }
+    match /basketwiseUsers/{uid}/profile/{profileId} {
+      allow read, delete: if owner(uid) && profileId == 'main';
+      allow create, update: if owner(uid) && profileId == 'main'
+        && request.resource.data.keys().hasAll(['ownerId', 'schemaVersion', 'photoData', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['ownerId', 'schemaVersion', 'photoData', 'updatedAt'])
+        && request.resource.data.ownerId == uid && request.resource.data.schemaVersion == 1
+        && request.resource.data.updatedAt == request.time
+        && (request.resource.data.photoData == null || (request.resource.data.photoData is string
+          && request.resource.data.photoData.size() <= 90000
+          && request.resource.data.photoData.matches('^data:image/jpeg;base64,[A-Za-z0-9+/]+={0,2}$')));
+    }
     match /basketwiseUsers/{uid}/baskets/{basketId} {
       allow read, delete: if owner(uid);
       allow create: if owner(uid) && validBasket(uid)

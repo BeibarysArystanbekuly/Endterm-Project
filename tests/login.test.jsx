@@ -10,6 +10,7 @@ const firebase = vi.hoisted(() => ({
   createUserWithEmailAndPassword: vi.fn(), signInWithEmailAndPassword: vi.fn(),
   signInWithPopup: vi.fn(), signOut: vi.fn(),
 }))
+vi.mock('../src/services/profilePhoto.js', () => ({ getProfilePhoto: async () => ({ exists: false, photoData: null }), providerPhotoURL: () => null }))
 vi.mock('../src/services/baskets.js', () => ({ listBaskets: async () => [], basketError: (error) => error.message }))
 vi.mock('../src/firebase.js', () => ({ auth: firebase.auth, googleProvider: firebase.googleProvider }))
 vi.mock('firebase/auth', () => firebase)
@@ -53,7 +54,7 @@ it('signs in with email and password and updates the account navigation', async 
   expect(firebase.signInWithEmailAndPassword).toHaveBeenCalledWith(firebase.auth, member.email, 'Example-password9!')
   expect(screen.getByRole('link', { name: 'Profile', exact: true })).toBeTruthy()
   expect(screen.getByText(member.email)).toBeTruthy()
-  expect(screen.getByText(member.uid)).toBeTruthy()
+  expect(screen.queryByText(member.uid)).toBeNull()
   expect(window.location.hash).toBe('#/profile')
 })
 
@@ -162,7 +163,7 @@ it('keeps the profile URL while restoring a saved session and then shows its det
   act(() => notifyUser(member))
   await screen.findByRole('heading', { name: 'Profile' })
   expect(screen.getByText(member.email)).toBeTruthy()
-  expect(screen.getByText(member.uid)).toBeTruthy()
+  expect(screen.queryByText(member.uid)).toBeNull()
   expect(window.location.hash).toBe('#/profile')
   expect(screen.queryByRole('link', { name: 'Signup', exact: true })).toBeNull()
   expect(screen.queryByRole('link', { name: 'Login', exact: true })).toBeNull()

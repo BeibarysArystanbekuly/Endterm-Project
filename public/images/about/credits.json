@@ -1,0 +1,21 @@
+{
+  "license": "https://www.pexels.com/license/",
+  "retrievedOn": "2026-12-04",
+  "photos": [
+    {
+      "file": "shopping-with-a-plan.jpg",
+      "photographer": "Kampus Production",
+      "source": "https://www.pexels.com/photo/person-carrying-grocery-basket-and-holding-mobile-phone-8476597/"
+    },
+    {
+      "file": "fresh-produce.jpg",
+      "photographer": "Mike Jones",
+      "source": "https://www.pexels.com/photo/close-up-shot-of-a-person-holding-a-grocery-basket-with-vegetables-8805182/"
+    },
+    {
+      "file": "unpacking-groceries.jpg",
+      "photographer": "PNW Production",
+      "source": "https://www.pexels.com/photo/woman-taking-out-the-groceries-from-paper-bag-7677886/"
+    }
+  ]
+}

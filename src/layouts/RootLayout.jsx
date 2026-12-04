@@ -14,13 +14,13 @@ export default function RootLayout() {
       <a className="skip-link" href="#main-content" onClick={(event) => { event.preventDefault(); document.getElementById('main-content').focus() }}>Skip to content</a>
       <NavBar />
       <UpdateNotification />
-      <ConnectionIndicator />
       <main id="main-content" tabIndex={-1}>
         <NavigationBoundary resetKey={location.pathname}>
           <Suspense fallback={<LoadingState />}>
             <Outlet />
           </Suspense>
         </NavigationBoundary>
+        <ConnectionIndicator />
         <footer className="page-footer"><span>Plan your basket. Know your costs.</span><span>BASKETWISE / SHOP WITH A PLAN</span></footer>
       </main>
     </div></BasketsProvider>

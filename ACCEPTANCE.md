@@ -1,5 +1,103 @@
 # BasketWise acceptance verification
 
+## Profile password changes - 4 December 2026
+
+The profile now offers Change password in a native modal dialog, leaving the
+normal profile layout compact. Email/password users enter their current
+password, a different new password and matching confirmation. The same minimum
+8 characters, one digit and one special character policy is shared with signup.
+Firebase verifies the current credentials before the password update. A
+mid-request account switch prevents updating a different user. Google-only
+accounts get a link to Google security settings instead of a Firebase password
+form.
+
+All 204 regression checks passed (179 Vitest, 21 PWA/offline, 4 async). New tests
+cover policy, verification-before-update, wrong-password errors, account changes,
+Google-only accounts, pending controls and clearing secrets on cancel/success.
+The disposable-account browser flow passed against the preview and deployed
+HTTPS site: mismatches and wrong current passwords were rejected, the old
+password stopped working after the update, the new password logged into the
+same UID, fields were cleared, plaintext passwords were absent from localStorage,
+and the dialog fit five screen sizes. Its account was deleted after testing.
+All 69 deployed files match the tested build by SHA-256.
+
+Reproduce with `node tests/live-password-ui.mjs`. Screenshots are in ignored
+`test-results/password`. A real Google-account popup flow and physical devices
+were not exercised. Passwords are not saved to Firestore or application logs.
+
+
+## About-page stock imagery - 4 December 2026
+
+Added three illustrative Pexels photos that match the product workflow: a
+shopper planning with a phone and red basket, fresh groceries, and unpacking a
+shopping trip at home. Photographer/source credits appear on the page and in
+`public/images/about/credits.json`. Images are optimized, hosted locally, and
+included in the offline application cache. Existing demo-price, product-source
+and online/offline explanations are preserved.
+
+The 28 shared-route regression checks passed. All three images loaded without
+horizontal overflow at 320x568, 390x844, 568x320, 844x390 and 1440x1000. Desktop
+and mobile screenshots were inspected. The final HTTPS site also passed mobile
+image-loading and offline reload checks. An initial five-second image-loading
+assertion timed out on the public network; the check passed with a realistic
+network timeout. All 68 deployed files match the tested build by SHA-256.
+
+Screenshots are in ignored `test-results/about-stock`. No shopping, profile,
+authentication or persistence behavior was changed.
+
+
+## Compact profile and photo editing - 4 December 2026
+
+Deployed a compact profile card with account information, photo controls,
+shopping counts and shortcuts. The internal Firebase UID is no longer displayed.
+No vertical scrolling was needed at 1280x720, 1440x900 and 390x844 in the real
+browser workflow. The page also had no horizontal overflow at 320x568 and
+568x320; small or short viewports retain natural scrolling rather than clipping
+content.
+
+Photo selection, centered square preview, save, removal and fallback initials
+work on the public HTTPS deployment. Uploaded JPG/PNG/WebP files are normalized
+to a 256x256 JPEG, persisted in an owner-only bounded profile document, and
+remain available after refresh and logout/login. Removal remains removed after
+refresh. Provider photos can appear before a custom preference has been saved.
+
+All 197 regression checks passed (172 Vitest, 21 PWA/offline, 4 async). The
+explicit live profile workflow passed on the preview and final HTTPS site:
+photo upload/normalization, refresh, account switching, absence of uploaded
+photos in localStorage, persisted removal, and Firestore denials for guests,
+other accounts, owner spoofing, invalid image types and oversized payloads.
+Disposable test accounts and profile documents were removed afterward. All 63
+deployed files match the tested build by SHA-256.
+
+Screenshots: ignored `test-results/profile/profile-desktop.png` and
+`profile-mobile.png`. Reproduce the real-account flow with
+`node tests/live-profile-ui.mjs`. Physical devices were not tested.
+
+
+## Visual refresh - 4 December 2026
+
+Deployed the design-only cherry-red / warm-cream theme with DM Sans body text,
+Bricolage Grotesque headings, rounded cards, red app icons and a native SVG
+grocery illustration. Fonts and their OFL licenses are self-hosted and precached.
+The persistent connection header is removed; an offline-only recovery notice
+sits near the footer, in normal flow so it cannot cover shopping controls.
+
+Validation: all 192 existing regression checks passed. The 25 selected responsive,
+navigation, product-filter, installability and offline browser checks passed
+across five viewports after correcting an initial floating-notice overlap on
+short landscape screens. A mocked authenticated dashboard visual fixture also
+fit all five viewports without accessing or changing real accounts or records.
+Desktop/mobile Home, Products, Login and About screenshots were inspected.
+
+Live HTTPS verification confirmed the red theme and metadata, both locally
+loaded fonts, the absent online header, offline font and catalog/detail loading,
+and reconnection. All 62 deployed files match the tested build by SHA-256.
+Screenshots are saved under ignored `test-results/red-design`.
+
+No shopping calculations, data models, authentication behavior, routing or
+persistence were changed. Physical-device testing was not performed.
+
+
 ## Task 5 - Final verification, 2 December 2026
 
 Verified application: https://endterm-project-c0b1a.web.app

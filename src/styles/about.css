@@ -1,0 +1,32 @@
+.about-page {display:grid;gap:24px;min-width:0}
+.about-page .page-heading {margin-bottom:8px}
+.about-intro {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;background:#fff0e8}
+.about-intro-copy {padding:clamp(26px,3.5vw,46px);align-self:center}
+.about-intro-copy h2 {font-size:clamp(26px,3vw,38px);line-height:1.12;letter-spacing:-1px;max-width:20ch}
+.about-intro-copy>p:not(.eyebrow) {font-size:15px;line-height:1.8;color:var(--muted);margin:20px 0 24px;max-width:49ch}
+.about-hero-photo {position:relative;margin:0;min-width:0;min-height:380px;background:var(--wash);overflow:hidden}
+.about-hero-photo img {display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:44% center}
+.about-hero-photo figcaption {position:absolute;bottom:18px;left:18px;right:18px;width:fit-content;max-width:calc(100% - 36px);padding:10px 14px;border-radius:10px;background:#fffaf6f2;color:var(--ink);font-size:12px;font-weight:600;line-height:1.5}
+.about-story-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;min-width:0}
+.about-story-grid>article {min-width:0}
+.about-story-photo {display:block;width:100%;height:200px;object-fit:cover;background:var(--wash)}
+.about-produce-photo {object-position:center 62%}
+.about-story-copy {padding:24px}
+.about-story-copy h2,.about-price-card h2 {font-size:25px;line-height:1.15;margin:12px 0}
+.about-story-copy>p:not(.eyebrow),.about-price-card>p:not(.eyebrow) {font-size:14px;line-height:1.8;color:var(--muted);margin:0}
+.about-story-copy .eyebrow,.about-price-card .eyebrow {font-size:10px;line-height:1.5;letter-spacing:1.2px;margin:0}
+.about-price-card {display:flex;align-items:flex-start;flex-direction:column;padding:26px;background:var(--brand);color:#fff8ef;border-color:var(--brand)}
+.about-price-card .eyebrow {color:#ffe4df}
+.about-cost-symbol {font:750 52px var(--display);display:grid;place-items:center;width:84px;height:84px;background:#ffffff18;border:1px solid #ffffff35;border-radius:24px;margin:24px 0 12px}
+.about-price-card h2 {font-size:30px;margin-bottom:16px}
+.about-price-card>p:not(.eyebrow) {color:#fff0e8}
+.about-cost-label {font-size:12px;line-height:1.5;margin-top:auto;padding-top:22px;color:#ffe3bb;font-weight:650}
+.about-availability {display:grid;grid-template-columns:minmax(0,.65fr) minmax(0,1.35fr);gap:36px;padding:30px}
+.about-availability h2 {font-size:27px;line-height:1.15}
+.about-availability>div>p:not(.eyebrow) {font-size:14px;line-height:1.8;color:var(--muted)}
+.about-availability>div>p+p {margin-top:12px}
+.about-credits {font-size:11px;line-height:1.8;color:var(--muted)}
+.about-credits p+p {margin-top:6px}
+.about-credits a {text-decoration:underline;text-underline-offset:3px}
+@media(max-width:900px) {.about-story-grid {gap:14px}.about-story-copy {padding:20px}.about-price-card {padding:22px}.about-story-copy h2 {font-size:22px}.about-story-photo {height:175px}}
+@media(max-width:700px) {.about-intro {grid-template-columns:minmax(0,1fr)}.about-intro-copy {padding:26px 22px}.about-intro-copy h2 {font-size:30px}.about-hero-photo {min-height:270px}.about-story-grid {grid-template-columns:minmax(0,1fr);gap:18px}.about-story-photo {height:230px}.about-produce-photo {object-position:center 58%}.about-story-copy {padding:24px}.about-story-copy h2 {font-size:25px}.about-price-card {padding:24px}.about-cost-symbol {width:64px;height:64px;font-size:38px;margin-top:20px}.about-availability {grid-template-columns:minmax(0,1fr);gap:18px;padding:24px}.about-credits {font-size:11px}}

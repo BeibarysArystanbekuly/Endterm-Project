@@ -15,11 +15,11 @@
 .basket-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; list-style:none; padding:0; margin:0; }
 .basket-grid li { min-width:0; }
 .basket-card { display:block; padding:24px; height:100%; overflow-wrap:anywhere; }
-.basket-card > span { display:inline-flex; min-height:44px; align-items:center; font-weight:600; color:#345942; }
-.basket-muted { font-size:14px; color:#56634f; }
-.basket-success { padding:10px 14px; background:#edf5e9; color:#345942; border-radius:6px; }
+.basket-card > span { display:inline-flex; min-height:44px; align-items:center; font-weight:600; color:var(--brand); }
+.basket-muted { font-size:14px; color:var(--muted); }
+.basket-success { padding:10px 14px; background:var(--wash); color:var(--brand); border-radius:6px; }
 .basket-lines { list-style:none; padding:0; margin:0; display:grid; gap:18px; }
-.basket-line { display:grid; grid-template-columns:minmax(0,1fr) minmax(220px,1fr); gap:24px; padding:24px; background:#fff; border:1px solid #dfe5dc; border-radius:12px; }
+.basket-line { display:grid; grid-template-columns:minmax(0,1fr) minmax(220px,1fr); gap:24px; padding:24px; background:#fff; border:1px solid var(--line); border-radius:12px; }
 .basket-add form { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto; align-items:end; gap:16px; margin-top:18px; }
 .basket-add form > p { grid-column:1/-1; }
 .basket-add a { text-decoration:underline; text-underline-offset:3px; }

@@ -132,6 +132,6 @@ test('BasketWise products, detail routes and the offline page survive disconnect
     await page.getByRole('link', { name: 'Open saved products', exact: true }).click()
     await expect(page.getByText('100 products found', { exact: true })).toBeVisible()
     await context.setOffline(false)
-    await expect(page.locator('.connection-indicator strong')).toHaveText('Online', { timeout: 20000 })
+    await expect(page.locator('.connection-indicator')).toHaveCount(0, { timeout: 20000 })
   } finally { await fixture.close() }
 })

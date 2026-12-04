@@ -98,7 +98,7 @@ test('account login, long profile values and logout remain usable with a mocked 
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Profile', exact: true })).toBeVisible()
   await expect(page.getByText(email, { exact: true })).toBeVisible()
-  await expect(page.getByText(uid, { exact: true })).toBeVisible()
+  await expect(page.getByText(uid, { exact: true })).toHaveCount(0)
   await noOverflow(page)
   await touchTargets(page)
   await page.locator('main').getByRole('button', { name: 'Logout', exact: true }).click()

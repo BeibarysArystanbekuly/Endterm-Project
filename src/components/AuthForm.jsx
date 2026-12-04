@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation } from 'react-router'
 import { useAuth } from '../hooks/useAuth.js'
 import { authErrorMessage } from '../utils/authErrorMessage.js'
 import '../styles/pages.css'
+import { passwordRequirementError } from '../services/passwords.js'
 
 export default function AuthForm({ creatingAccount = false }) {
   const location = useLocation()
@@ -29,7 +30,7 @@ export default function AuthForm({ creatingAccount = false }) {
         setValidationError('Enter your password.')
         return
       }
-      if (creatingAccount && (password.length < 8 || !/[0-9]/.test(password) || !/[^A-Za-z0-9\s]/.test(password))) {
+      if (creatingAccount && passwordRequirementError(password)) {
         setValidationError('Use at least 8 characters, one number, and one special character.')
         return
       }
